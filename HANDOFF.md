@@ -909,3 +909,20 @@ Konkret unübersichtlich:
 
 **Prompt für den nächsten Chat:**
 > Lies HANDOFF.md auf dem Branch claude/funny-ptolemy-gyi46v und arbeite nach CLAUDE.md, dem Abschnitt „Auftrag für die Nacht – Sitzung 32“ und dem neuesten „Übergabeprotokoll Sitzung 32“ (Teil 4 oder später). Arbeite direkt auf dem Branch claude/funny-ptolemy-gyi46v weiter und pushe dorthin. Prüfe zuerst mit `npm install && npm test && npm run typecheck && npm run build`, dass alles grün ist. Versuche als Erstes, mit create_trigger eine stündliche geplante Aufgabe in diese Sitzung anzulegen („Nachtarbeit fortsetzen“: falls unterbrochen, z. B. durch das 5-h-Nutzungslimit, sofort weitermachen; sonst nichts tun), und lösche sie am Ende (wird das abgelehnt, ohne sie weiterarbeiten). Mach dann nahtlos mit den offenen Punkten aus dem Übergabeprotokoll weiter nach den Nacht-Regeln: keine Rückfragen, Annahmen als „Vorläufige Entscheidung“ (fortlaufend nummeriert) in HANDOFF.md, Tests für neue Logik, Tests/Typprüfung/Build grün, Screenshots für neue Abläufe, Selbstprüfung des Diffs, regelmäßig committen und pushen, nichts veröffentlichen (Installer nur per `[bauen]`). Übergib nach den festen Auslösern in CLAUDE.md (spätestens bei etwa 15 % Kontext): Übergabeprotokoll in HANDOFF.md schreiben, pushen und automatisch eine neue Sitzung (create_session, gleicher Branch) mit diesem Prompt starten, dann die geplante Aufgabe dieser Sitzung löschen. Am Ende aller Aufgaben: STOPP mit kurzer Freigabeliste und Übergabeprotokoll. Morgen fragst du mich zuerst nach dem Ergebnis des Update-Tests 0.1.0 → 0.2.0 und gehst dann die Freigabeliste per Auswahl-Rückfragen (max. 4 je Runde) mit mir durch.
+
+## Sitzung 32 Teil 5 – Fortschritt (Nacht 04./05.12.2026)
+
+- Geplante Aufgabe „Nachtarbeit fortsetzen“ angelegt (`trig_019rpuv5MAbMHAwiVV3sZ4gL`), bei der Übergabe wieder gelöscht.
+- **Aufgabe 6 erledigt:** `TESTS-AGENTUR.md` (9 Punkte: Version/Update, Anmeldung, Assistent, Outlook senden, Kalender, KI-Import, zwei PCs, offline/online, PDF; je Punkt Häkchen + Ergebnisfeld) und Druckfassung `TESTS-AGENTUR.pdf` (`node werkzeug/anleitung-pdf.mjs TESTS-AGENTUR.md`). Anleitung A6 verweist auf das PDF (zweimal ausdrucken).
+- **Aufgabe 7 erledigt:** Workflow `auslieferung.yml` auf `actions/checkout@v6`, `setup-node@v6`, `upload-artifact@v6` (alle `node24`, geprüft in deren `action.yml`). Version **0.3.0** (`package.json`, `package-lock.json`), Demo-Update zeigt 0.3.1. Installer per `[bauen]` (Commit `296da38`, Lauf `47441948657`) – Ergebnis siehe Übergabeprotokoll Teil 5.
+- **Aufgabe 8 begonnen – Selbstprüfung, bisher geprüft und behoben:**
+  - Kalender-Abgleich lief parallel, wenn während eines Graph-Aufrufs weiter getippt wurde → doppelte Termine möglich. Jetzt je Übersicht nacheinander (`kalenderKette` in `speicher.ts`).
+  - `terminSetzen`: PATCH-Fehler führte immer zur Neuanlage (auch offline/429 → Doppel). Jetzt nur bei 400/404 (Termin fehlt bzw. aus fremdem Kalender).
+  - Copilot-Frage und Diagnose bereinigen jetzt auch Beträge ohne Komma („1.200 €“, „85 Euro“), Diagnose zusätzlich einzelne Namensteile (Nachname). Tests ergänzt.
+  - Geprüft ohne Befund: `shared/microsoft/kalender.ts`, `shared/hilfe/copilot.ts`, `shared/hilfe/diagnose.ts`, `main/copilot.ts` (hilfeFragen), `main/profil.ts`.
+  - **Noch zu prüfen:** `einrichtung/Einrichtung.tsx`, `einfuehrung/Einfuehrung.tsx`, `dialoge/einst/Hilfe.tsx`, `App.tsx`, `main/microsoft.ts` (Lizenz, Einrichtungsdaten), `main/ablage-ipc.ts` (Ordnersuche, `ichUmbenennen`), `main/hilfe-ipc.ts`, `NeuerKunde.tsx`, `Aufgaben.tsx`.
+- Stand: Tests 216/216 (neue Fälle in bestehenden Tests), Typprüfung, Build grün.
+
+### Vorläufige Entscheidungen (Fortsetzung)
+24. **Test-Checkliste auch als PDF** (`TESTS-AGENTUR.pdf`), je PC ein Ausdruck.
+25. **Actions-Version v6** (nicht die neueste v7): node24, ausgereift, ohne Umstellungen am Workflow.
