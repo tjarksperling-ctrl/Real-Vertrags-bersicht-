@@ -76,6 +76,7 @@ export function tourWeiter(s: TourStand): TourStand {
 }
 
 export function tourZurueck(s: TourStand): TourStand {
+  if (s.einzeln) return s; // einzelner Schritt aus der Hilfe: kein Blättern (auch nicht per Pfeiltaste)
   return { ...s, schritt: grenze(s.schritt - 1) };
 }
 
@@ -86,7 +87,8 @@ export function tourUeberspringen(s: TourStand): TourStand {
   return s.einzeln ? w : { ...w, uebersprungen: w.uebersprungen.includes(id) ? w.uebersprungen : [...w.uebersprungen, id] };
 }
 
-export const tourPausieren = (s: TourStand): TourStand => ({ ...s, status: 'pausiert' });
+/** Einzelner Schritt aus der Hilfe lässt sich nicht pausieren (Esc) – er wird geschlossen. */
+export const tourPausieren = (s: TourStand): TourStand => ({ ...s, status: s.einzeln ? 'beendet' : 'pausiert' });
 export const tourBeenden = (s: TourStand): TourStand => ({ ...s, status: 'beendet' });
 
 export function tourLaeuft(s: TourStand): boolean {

@@ -73,8 +73,13 @@ export class Ablage {
   constructor(
     readonly lokal: string,
     readonly ort: AblageOrt,
-    readonly ich: Person,
+    public ich: Person,
   ) {}
+
+  /** Neuer Anzeigename (Kurzname), gleiche ID – gesehene Stände bleiben, damit nichts erneut gemeldet wird. */
+  umbenennen(name: string): void {
+    this.ich = { id: this.ich.id, name };
+  }
 
   get gemeinsam(): boolean {
     return this.ort.art !== 'lokal' && !!this.ort.ordner;

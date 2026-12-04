@@ -56,7 +56,7 @@ export function aktuelleAblage(): Ablage {
 export async function ichUmbenennen(name: string): Promise<void> {
   const n = name.trim();
   if (!n || n === ablage.ich.name) return;
-  ablage = new Ablage(datenOrdner, ablage.ort, { id: ablage.ich.id, name: n });
+  ablage.umbenennen(n);
   await sicherSchreiben(konfigPfad(), JSON.stringify({ ort: ablage.ort, ich: ablage.ich }, null, 2));
   await herzschlag(true);
   statusSenden();

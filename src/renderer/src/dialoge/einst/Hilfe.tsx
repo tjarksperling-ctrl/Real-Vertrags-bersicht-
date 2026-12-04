@@ -151,7 +151,7 @@ export function HilfeSeite({
           {treffer ? (
             <>
               <div className="hi-treffer-t">
-                {treffer.length === 0 ? 'Keine Treffer' : `${treffer.length} ${treffer.length === 1 ? 'Treffer' : 'Treffer'} für „${q.trim()}“`}
+                {treffer.length === 0 ? 'Keine Treffer' : `${treffer.length} Treffer für „${q.trim()}“`}
               </div>
               {treffer.length === 0 && <div className="hi-leer">Andere Wörter versuchen{copilot ? ' oder Copilot fragen' : ''}.</div>}
               {treffer.map((t) => eintrag(t.thema, <Markiert text={t.thema.kurz} q={q} />))}
@@ -172,7 +172,7 @@ export function HilfeSeite({
           {thema.text.map((t, i) => (
             <Absatz key={`${thema.id}-${i}`} text={t} q={q} />
           ))}
-          <HilfeBild thema={thema} />
+          <HilfeBild key={thema.id} thema={thema} />
           {thema.zeigen && (
             <div className="hi-knoepfe">
               <button type="button" className="btn primary" onClick={() => onZeigen(thema.zeigen!)}>

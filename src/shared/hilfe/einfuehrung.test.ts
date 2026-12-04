@@ -57,6 +57,10 @@ describe('Einführung', () => {
     expect(tourWeiter(e).status).toBe('beendet');
     expect(tourSpeicherbar(gespeichert, e)).toBe(gespeichert);
     expect(tourEinzeln('gibtsnicht')).toBeNull();
+    // Pfeiltaste links / Esc: kein Blättern, kein „pausiert“-Chip für einen Einzelschritt
+    expect(tourZurueck(e)).toBe(e);
+    expect(tourPausieren(e)).toMatchObject({ status: 'beendet', einzeln: true });
+    expect(tourSpeicherbar(gespeichert, tourPausieren(e))).toBe(gespeichert);
     expect(tourSpeicherbar(gespeichert, tourWeiter(gespeichert))).not.toHaveProperty('einzeln');
   });
   it('tourLesen ist robust gegen kaputte Daten', () => {

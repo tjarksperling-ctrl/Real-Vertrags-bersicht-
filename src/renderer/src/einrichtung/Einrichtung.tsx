@@ -53,6 +53,8 @@ export function Einrichtung({ ablage, onFertig, onSpaeter }: { ablage: AblageSta
   const [anmeldung, setAnmeldung] = useState<'aus' | 'laeuft'>('aus');
   const [fehler, setFehler] = useState<string | null>(null);
   const [lizenz, setLizenz] = useState<boolean | null>(null);
+  /** Lizenzprüfung fehlgeschlagen (z. B. offline) – dann ohne KI weiter, später unter Einstellungen → Hilfe nachholen. */
+  const [lizenzFehler, setLizenzFehler] = useState<string | null>(null);
   const [mitCopilot, setMitCopilot] = useState(true);
   const [daten, setDaten] = useState<ProfilDaten>({});
   const [kurzVonHand, setKurzVonHand] = useState(false);
@@ -74,8 +76,10 @@ export function Einrichtung({ ablage, onFertig, onSpaeter }: { ablage: AblageSta
 
   const lizenzPruefen = async (k: MsKonto) => {
     if (typeof k.copilot === 'boolean') return setLizenz(k.copilot);
-    const r = await window.api.copilotLizenz();
+    setLizenzFehler(null);
+    const r = await window.api.copilotLizenz().catch((e: unknown) => ({ lizenz: null, fehler: e instanceof Error ? e.message : String(e) }));
     setLizenz(r.lizenz);
+    if (r.lizenz === null) setLizenzFehler(r.fehler ?? 'Die Lizenz ließ sich nicht prüfen.');
   };
 
   const anmelden = async () => {
@@ -219,13 +223,25 @@ export function Einrichtung({ ablage, onFertig, onSpaeter }: { ablage: AblageSta
         {lizenz && mitCopilot ? 'Mit Copilot weiter' : 'Ohne KI weiter'} <Sym n="arrow" />
       </>
     );
-    weiterAus = lizenz === null && angemeldet;
+    weiterAus = lizenz === null && angemeldet && !lizenzFehler;
     inhalt = (
       <>
         <div className="ew-angemeldet">
           <Sym n="check" /> Angemeldet als <b>{konto?.name}</b> · {konto?.mail}
         </div>
-        {lizenz === null ? (
+        {lizenz === null && lizenzFehler ? (
+          <>
+            <div className="ew-warn">
+              <Sym n="info" /> Die Copilot-Lizenz ließ sich gerade nicht prüfen. {lizenzFehler}
+            </div>
+            <p className="kk-lead">Sie können ohne KI weitermachen und Copilot später unter Einstellungen → Hilfe → „Mit Copilot verbinden“ nachholen.</p>
+            <div className="ew-zeile">
+              <button type="button" className="btn" onClick={() => konto && void lizenzPruefen({ ...konto, copilot: null })}>
+                <Sym n="sync" /> Erneut prüfen
+              </button>
+            </div>
+          </>
+        ) : lizenz === null ? (
           <p className="kk-lead">Lizenz wird geprüft …</p>
         ) : lizenz ? (
           <>
