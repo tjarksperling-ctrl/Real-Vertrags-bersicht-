@@ -10,6 +10,8 @@ describe('Copilot-Fragen', () => {
     expect(f).toContain('[IBAN]');
     expect(f).toContain('[Telefon]');
     expect(f).toContain('[Betrag]');
+    expect(frageBereinigen('Rente 1.200 € und 85 Euro, 300 EUR')).toBe('Rente [Betrag] und [Betrag], [Betrag]');
+    expect(frageBereinigen('Schritt 3 von 12')).toBe('Schritt 3 von 12');
     expect(frageBereinigen('a'.repeat(1000))).toHaveLength(MAX_FRAGE);
   });
   it('Auftrag enthält nur Hilfetexte, Regeln und die bereinigte Frage', () => {
@@ -40,6 +42,8 @@ describe('Diagnose', () => {
     expect(t).not.toMatch(/Familie Berger|Police_Berger|1\.234|berger@web/);
     expect(t).toContain('[Kunde]');
     expect(t).toContain('[Datei].pdf');
+    const n = fehlerBereinigen('Übersicht von Mustermann fehlt, Beitrag 1.200 €', ['Max Mustermann']);
+    expect(n).toBe('Übersicht von [Kunde] fehlt, Beitrag [Betrag]');
   });
   it('Text enthält Version, Anmeldung, Ordner und letzte Fehler', () => {
     const t = diagnoseText(

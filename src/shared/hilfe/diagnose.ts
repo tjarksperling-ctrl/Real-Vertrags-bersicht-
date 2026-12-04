@@ -32,12 +32,15 @@ export function mailKuerzen(mail: string): string {
 /** Bereinigt eine Fehlermeldung: E-Mail-Adressen, Kundennamen, Pfade unterhalb des Ordners, Beträge. */
 export function fehlerBereinigen(text: string, kundennamen: string[] = []): string {
   let t = text.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, (m) => mailKuerzen(m));
-  for (const n of [...kundennamen].filter((x) => x.trim().length > 2).sort((a, b) => b.length - a.length)) {
+  // ganzer Name und einzelne Namensteile (Fehlertexte nennen oft nur den Nachnamen)
+  const teile = kundennamen.flatMap((n) => [n.trim(), ...n.split(/[\s,]+/).filter((w) => w.length > 3)]);
+  for (const n of [...new Set(teile)].filter((x) => x.length > 2).sort((a, b) => b.length - a.length)) {
     t = t.split(n).join('[Kunde]');
   }
   return t
     .replace(/[^\s"'„“]+\.(pdf|vtue|jpe?g|png|tiff?|heic|docx)\b/gi, '[Datei].$1')
     .replace(/\d{1,3}(?:\.\d{3})*,\d{2}\s?€/g, '[Betrag]')
+    .replace(/\d[\d.]*\s?(?:€|EUR\b|Euro\b)/gi, '[Betrag]')
     .slice(0, 300);
 }
 

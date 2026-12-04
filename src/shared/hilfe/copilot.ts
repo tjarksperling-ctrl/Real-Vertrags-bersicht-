@@ -16,6 +16,7 @@ export function frageBereinigen(frage: string): string {
     .replace(/\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}(?:\s?[A-Z0-9]{1,4})?\b/gi, '[IBAN]')
     .replace(/(?:\+|\b0)\d[\d\s/-]{6,}\d/g, '[Telefon]')
     .replace(/\d{1,3}(?:\.\d{3})*,\d{2}\s?€?/g, '[Betrag]')
+    .replace(/\d[\d.]*\s?(?:€|EUR\b|Euro\b)/gi, '[Betrag]')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, MAX_FRAGE);

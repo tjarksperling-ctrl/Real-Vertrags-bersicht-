@@ -63,6 +63,8 @@ export class Speicher {
   /** Outlook-Kalender (M6): letzter bekannter Aufgabenstand je Übersicht; Meldung bei Fehlern. */
   private readonly aufgabenStand = new Map<string, Aufgabe[]>();
   private readonly kalenderTimer = new Map<string, ReturnType<typeof setTimeout>>();
+  /** Läuft ein Abgleich noch (Graph-Aufruf), wartet der nächste – sonst entstünden doppelte Termine. */
+  private readonly kalenderKette = new Map<string, Promise<void>>();
   kalenderFehler: ((text: string) => void) | undefined;
 
   static async oeffnen(demo: boolean, benutzer = ''): Promise<Speicher> {
@@ -241,13 +243,21 @@ export class Speicher {
       clearTimeout(this.kalenderTimer.get(id));
       this.kalenderTimer.set(
         id,
-        setTimeout(() => void this.kalenderAbgleichen(id, doc), 600),
+        setTimeout(() => {
+          this.kalenderTimer.delete(id);
+          const kette = (this.kalenderKette.get(id) ?? Promise.resolve())
+            .then(() => this.kalenderAbgleichen(id, doc))
+            .catch((e: unknown) => this.kalenderFehler?.(`Outlook-Kalender: ${e instanceof Error ? e.message : String(e)}`));
+          this.kalenderKette.set(id, kette);
+          void kette.finally(() => {
+            if (this.kalenderKette.get(id) === kette) this.kalenderKette.delete(id);
+          });
+        }, 600),
       );
     });
   }
 
   private async kalenderAbgleichen(id: string, doc: Y.Doc): Promise<void> {
-    this.kalenderTimer.delete(id);
     if (!this.docs.has(id)) return;
     const u = leseUebersicht(doc);
     const schritte = terminAbgleich(this.aufgabenStand.get(id) ?? [], u.aufgaben, this.benutzer);

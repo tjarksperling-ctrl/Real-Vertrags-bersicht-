@@ -326,8 +326,10 @@ export async function terminSetzen(a: Pick<Aufgabe, 'text' | 'faellig'>, k: Term
       try {
         await graph('PATCH', `/v1.0/me/events/${encodeURIComponent(id)}`, SCOPES_KALENDER, termin);
         return { id };
-      } catch {
-        /* Termin in Outlook gelöscht → neu anlegen */
+      } catch (e) {
+        // Nur wenn der Termin fehlt (in Outlook gelöscht oder aus dem Kalender einer anderen Person) neu anlegen –
+        // bei anderen Fehlern (z. B. offline, zu viele Anfragen) nicht, sonst entstehen doppelte Termine.
+        if (!/\((400|404)\)/.test(e instanceof Error ? e.message : '')) throw e;
       }
     }
     const e = await graph<{ id: string }>('POST', '/v1.0/me/events', SCOPES_KALENDER, termin);
