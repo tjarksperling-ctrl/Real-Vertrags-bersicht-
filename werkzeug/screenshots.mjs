@@ -668,6 +668,11 @@ async function hilfe() {
   mkdirSync(ziel, { recursive: true });
   const { app, win, daten } = await starten({ VTUE_MS_DEMO: '1', VTUE_MS_DEMO_ANGEMELDET: '1' });
   const foto = (name) => win.screenshot({ path: join(ziel, name), type: 'jpeg', quality: 70 });
+  /** Offenen Dialog schließen: Klick auf die Abdunklung (Escape wirkt nur mit Fokus im Dialog). */
+  const zu = async () => {
+    if (await win.$('.overlay')) await win.mouse.click(4, 4);
+    await win.waitForSelector('.overlay', { state: 'detached' });
+  };
   const einst = async (seite) => {
     await win.keyboard.press('Escape');
     await win.click('.einst-knopf');
@@ -705,7 +710,7 @@ async function hilfe() {
     await einst('Allgemein');
     await win.click('.ex-sec:has-text("Version und Updates")').catch(() => {});
     await foto('updates.jpg');
-    await win.keyboard.press('Escape');
+    await zu();
     // PDF-Dialog mit E-Mail und KI-Import
     await bergerOeffnen(win);
     await win.click('[data-tour="pdf"]');
@@ -713,7 +718,7 @@ async function hilfe() {
     await win.click('.ex-sec-row:has-text("Per E-Mail senden") .switch');
     await pause(400);
     await foto('outlook.jpg');
-    await win.keyboard.press('Escape');
+    await zu();
     await win.click('.mehr-menu .btn.icon');
     await win.click('.ub-mi:has-text("Unterlagen per KI einlesen")');
     await win.waitForSelector('.sheet.ki1');
