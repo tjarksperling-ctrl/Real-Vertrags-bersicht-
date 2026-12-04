@@ -737,3 +737,51 @@ Konkret unübersichtlich:
 
 **Prompt für den nächsten Chat:**
 > Lies HANDOFF.md auf dem Branch claude/funny-ptolemy-gyi46v und arbeite nach CLAUDE.md und dem Übergabeprotokoll Sitzung 31. Übernimm zuerst den Stand dieses Branches in deinen Arbeitsbranch und prüfe mit `npm install && npm test && npm run typecheck`, dass alles grün ist. Frag mich zuerst per Auswahl-Rückfrage nach dem Ergebnis des Update-Tests (0.1.0 → 0.2.0) und behebe gemeldete Fehler. Baue dann die Mockups für den Einrichtungs- und Hilfe-Assistenten (M6) laut `PLAN.md` Punkt 7.6 und der Liste im Übergabeprotokoll Sitzung 31 (statisches HTML in `/mockups`, Stil wie die bestehenden Mockups, in `mockups/index.html` verlinkt) und zeig sie mir als Bilder, die ich auf dem iPad ansehen kann. Danach STOPP und Freigabe abwarten. Halte den Fortschritt laufend in HANDOFF.md fest und erstelle am Ende ein Übergabeprotokoll mit dem Prompt für den nächsten Chat.
+
+## Auftrag für die Nacht – Sitzung 32 (vom Nutzer am 04.12.2026 erteilt)
+
+**Ziel:** Morgen (05.12.) geht der Nutzer nur noch die Punkte durch, bei denen seine Rückmeldung nötig ist. Danach ist die App bis auf die Tests fertig. **Montag (07.12.)** finden in der Agentur Tests und Einrichtung statt: **höchstens 1 Stunde für zwei unerfahrene Personen.**
+
+**Regeln für die Nacht (Ausnahme vom STOPP je Meilenstein, vom Nutzer gewünscht):**
+- Der Nutzer schläft. **Keine Rückfragen in der Nacht** und nicht auf Antworten warten.
+- Unklares mit einer sinnvollen, leicht änderbaren Annahme lösen und als **„Vorläufige Entscheidung N“** in HANDOFF.md festhalten.
+- Mockups und Umsetzung am Stück, **ein STOPP am Ende** mit einer kurzen Freigabeliste für morgen.
+- Sauber arbeiten:
+  - Für neue Logik in `src/shared/` Tests schreiben.
+  - `npm test`, `npm run typecheck` und `npm run build` müssen grün sein.
+  - Für jeden neuen Ablauf Screenshots mit `npm run screenshots`.
+  - Am Ende eine Selbstprüfung des Diffs auf Fehler.
+  - Regelmäßig committen und pushen.
+- Fachregeln aus CLAUDE.md einhalten, besonders: Copilot bekommt nie Kundendaten, nur Hilfetexte und Fragen. Bei „Mit Unterlagen“ den Namen vor dem Versand entfernen.
+- **Nichts veröffentlichen.** Den Installer nur per `[bauen]` erzeugen. 0.3.0 wird erst nach der Freigabe morgen per `[veroeffentlichen]` veröffentlicht.
+
+**Aufgaben (Reihenfolge):**
+1. **Mockups M6** laut Übergabeprotokoll Sitzung 31 (7 Seiten inkl. Nachtrag Copilot-Hilfe ab Anmeldung). Statisches HTML in `/mockups` im bestehenden Stil, in `mockups/index.html` verlinken, PNGs in `mockups/bilder/` (fürs iPad).
+2. **M6 vorläufig umsetzen**, wie in den Mockups, laut `PLAN.md` 7.6:
+   - Einrichtungs-Assistent beim ersten Start. Auch später erreichbar über Einstellungen → „Einrichtung erneut starten“.
+   - Einführung mit Hervorhebung in der App (Zurück/Weiter/Überspringen/Pausieren/Beenden, Fortschritt gespeichert).
+   - Einstellungen → „Hilfe“: Themen mit Screenshots, Suche, „In der App zeigen“, Copilot-Fragefeld bzw. „Mit Copilot verbinden“ mit Lizenz-Erklärung.
+   - Hilfetexte als Daten in `src/shared/hilfe/`. Screenshots für die Hilfe automatisch erzeugen und in die App einbinden.
+   - Alles im Demo-Modus (`VTUE_DEMO`) ohne Microsoft vorführbar machen, auch beide Fälle mit und ohne Copilot-Lizenz.
+3. **Microsoft-IDs fest einbauen** (Vorbereitung): eine Stelle mit Konstanten (Anwendungs-ID, Verzeichnis-ID), vorerst leer. Leer → der Assistent zeigt die Eingabe als Notlösung. Die IDs schickt der Nutzer morgen oder Montag, dann nur noch eintragen und bauen.
+4. **Die drei gesperrten Funktionen** nach den freigegebenen Mockups:
+   - Aufgaben → „Erinnerung im Outlook-Kalender“
+   - Kundenakte → „Mit Unterlagen starten“
+   - Neuer Kunde → „Mit Unterlagen“
+   Ohne Copilot-Lizenz verständlicher Hinweis statt Fehler.
+5. **Montag vorbereiten (max. 1 Stunde, 2 unerfahrene Personen):**
+   - `ANLEITUNG-AGENTUR.md` und zusätzlich ein druckbares PDF mit großen Schritten, Bildern und Häkchen-Kästchen:
+     - **Teil A „Vorher erledigen“:** wer Microsoft-365-Administrator ist, Entra-Registrierung prüfen, Administrator-Zustimmung für alle Berechtigungen (Graph, Outlook, Kalender, Copilot), IDs heraussuchen, SharePoint-Ordner anlegen, Copilot-Lizenzen klären.
+     - **Teil B „Montag“ mit Minutenangaben:** Installation über den öffentlichen Download-Link der Release-Seite (ohne GitHub-Anmeldung), Einrichtung mit dem Assistenten an PC 1 und PC 2, kurzer Testablauf.
+     - **Teil C „Wenn etwas nicht klappt“:** häufige Meldungen und was zu tun ist.
+   - Die Einrichtung so vereinfachen, dass sie pro PC in etwa 10 Minuten machbar ist.
+   - Prüfen, ob ein Knopf „Diagnose kopieren“ (Version, Anmeldestatus, Ordner, letzte Fehler, ohne Kundendaten) in den Einstellungen sinnvoll ist, und falls ja einbauen.
+6. **Test-Checkliste** `TESTS-AGENTUR.md` (Update, Anmeldung, Assistent, Outlook senden, Kalender-Erinnerung, KI-Import, zwei PCs im selben Ordner, offline/online, PDF). Kurz, mit Häkchen, Ergebnisfeld je Punkt.
+7. **Wartung:**
+   - Workflow-Actions auf Node-24-Versionen heben (Warnung „Node.js 20 is deprecated“).
+   - Version auf 0.3.0 setzen, Installer per `[bauen]` erzeugen, Lauf prüfen.
+8. **Übergabe für morgen:**
+   - HANDOFF.md mit kurzer **Freigabeliste**: Mockup-/Screenshot-Namen, vorläufige Entscheidungen, offene Fragen, je Punkt ein Satz.
+   - Fragen so vorbereiten, dass sie morgen per Auswahl-Rückfrage (max. 4 je Runde) schnell durchgehen.
+   - Als Erstes morgen nach dem Ergebnis des Update-Tests 0.1.0 → 0.2.0 fragen.
+   - Übergabeprotokoll mit Prompt für den nächsten Chat.
