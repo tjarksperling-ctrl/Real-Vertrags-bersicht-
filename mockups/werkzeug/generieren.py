@@ -1829,6 +1829,270 @@ def datenschutz_overlay_v1():
     return einst_overlay_v1('Datenschutz', titel, inhalt, fuss).replace('sheet kk1 es1', 'sheet kk1 es1 dsg1', 1)
 
 
+# ---------------- M6 (Sitzung 32): Einrichtungs- und Hilfe-Assistent ----------------
+# Plan PLAN.md 7.6 + Nachtrag Sitzung 31: Einrichtung beim ersten Start (Willkommen → Anmelden → Copilot → Ihre Daten →
+# Gemeinsamer Ordner → Fertig), Copilot-Bereich neben jedem Schritt (nur mit Lizenz), sonst „Erklärung“ mit Text + Bild,
+# Einführung mit Hervorhebung in der App, Einstellungen → Hilfe (Themen, Suche, Screenshots, Copilot-Fragefeld).
+P.update({
+ 'help': '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+ 'play': '<polygon points="6 3 20 12 6 21 6 3"/>',
+ 'pause': '<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
+ 'folder': '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+ 'send': '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
+ 'back': '<path d="m15 18-6-6 6-6"/>',
+ 'copy': '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+})
+
+EW_SCHRITTE = ['Willkommen', 'Anmelden', 'Copilot', 'Ihre Daten', 'Gemeinsamer Ordner', 'Fertig']
+H_LOGO = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'symbol', 'H_app.svg'), encoding='utf-8').read()
+
+def ew_copilot(nachrichten, chips, eingabe=''):
+    ms = ''
+    for wer, t in nachrichten:
+        ms += (f'<div class="cp-msg me">{t}</div>' if wer == 'ich' else f'<div class="cp-msg">{t}</div>')
+    ch = ''.join(f'<span class="cp-chip">{c}</span>' for c in chips)
+    ein = eingabe or '<span class="ph">Frage zu diesem Schritt …</span>'
+    return f'''<aside class="ew-cp">
+ <div class="cp-kopf">{ic("sparkles")}<b>Copilot hilft</b><span class="spacer"></span><span class="cp-an">verbunden</span></div>
+ <div class="cp-verlauf">{ms}<div class="cp-chips">{ch}</div></div>
+ <div class="cp-in"><span class="cp-feld">{ein}</span><span class="cp-send">{ic("send")}</span></div>
+ <div class="cp-hinweis">{ic("lock")} Copilot sieht nur die Hilfetexte und Ihre Frage – nie Kundendaten.</div>
+</aside>'''
+
+def ew_erklaerung(text, bild, offen=True):
+    if not offen:
+        return f'<div class="ew-erkl zu">{ic("help")}<b>Erklärung</b><span class="spacer"></span>{ic("down")}</div>'
+    return f'<div class="ew-erkl">{ic("help")}<b>Erklärung</b><span class="spacer"></span><span class="ew-erkl-zu">{ic("x")}</span><div class="ew-erkl-t">{text}</div><div class="ew-bild">{bild}</div></div>'
+
+def ew_sheet(schritt, inhalt, copilot='', weiter='Weiter', zurueck=True, spaeter=True, fuss_info=''):
+    i = EW_SCHRITTE.index(schritt)
+    st = ''
+    for j, n in enumerate(EW_SCHRITTE):
+        cls = 'done' if j < i else ('on' if j == i else '')
+        mark = ic('check') if j < i else str(j + 1)
+        st += f'<div class="ew-st {cls}"><span class="ew-nr">{mark}</span>{n}</div>'
+    z = f'<button class="btn">{ic("back")} Zurück</button>' if zurueck else ''
+    sp = '<button class="btn ghost">Später einrichten</button>' if spaeter else ''
+    fi = f'<span class="kk-fuss">{ic("info")} {fuss_info}</span>' if fuss_info else ''
+    return f'''<div class="overlay ew-ov"><div class="sheet ew1{" mit-cp" if copilot else ""}">
+<header class="ew-kopf"><span class="ew-logo">{H_LOGO}</span><div><h2>Vertragsübersicht einrichten</h2><p>Schritt {i + 1} von {len(EW_SCHRITTE)} · dauert etwa 10 Minuten</p></div>
+<span class="spacer"></span><div class="ew-balken"><i style="width:{round((i + 1) / len(EW_SCHRITTE) * 100)}%"></i></div></header>
+<div class="ew-grid">
+ <nav class="ew-steps">{st}</nav>
+ <div class="ew-body">{inhalt}</div>
+ {copilot}
+</div>
+<footer>{z}{fi}<span class="spacer"></span>{sp}<button class="btn primary">{weiter}</button></footer>
+</div></div>'''
+
+def leere_app():
+    """Erster Start: App ohne Kunden hinter der Einrichtung."""
+    side = f'''<aside class="sidebar"><div class="top"><div class="search">{ic("search")} Kunde suchen <kbd>Strg K</kbd></div>
+<button class="btn primary" style="justify-content:center">{ic("plus")} Neuer Kunde</button></div>
+<div class="nav-title" style="display:flex">Start</div><ul class="nav" style="flex:none"><li class="sel">{ic("home")} Übersicht</li><li>{ic("tasks")} Aufgaben</li></ul>
+<div class="nav-title">Kunden</div><ul class="nav"></ul><div class="bottom"><div class="row">{ic("cloud")} Nur dieser Computer</div></div></aside>'''
+    return side + f'<main class="main"><div class="toolbar start"><div><h1>Willkommen</h1><div class="datum">Montag, 7. Dezember 2026</div></div></div><div class="content narrow start"></div></main>'
+
+# Schematische Bilder (vereinfacht, keine echten Microsoft-Screenshots)
+def bild_browser(titel, inhalt):
+    return f'<div class="sk-win"><div class="sk-bar"><i></i><i></i><i></i><span>{titel}</span></div><div class="sk-in">{inhalt}</div></div>'
+
+BILD_ANMELDEN = bild_browser('login.microsoftonline.com', '<div class="sk-login"><div class="es-ms"><i></i><i></i><i></i><i></i></div><b>Anmelden</b><div class="sk-feld">t.sperling@agentur-muster.de</div><div class="sk-feld">••••••••</div><span class="sk-knopf">Anmelden</span><small>Danach: „Akzeptieren“ und zurück zur App</small></div>')
+BILD_SYNC = bild_browser('agenturmuster.sharepoint.com › Vertragsübersicht', '<div class="sk-sp"><div class="sk-sp-l"><span>+ Neu</span><span>Hochladen</span><span class="sk-hl">⟳ Synchronisieren</span><span>…</span></div><div class="sk-sp-d"><span class="sk-ord"></span>Dokumente › <b>Vertragsübersicht</b></div><div class="sk-pfeil">① Ordner öffnen → ② „Synchronisieren“ → ③ OneDrive bestätigen</div></div>')
+BILD_ORDNER = '<div class="sk-explorer"><div class="sk-ex-l"><span class="sk-wolke">☁ OneDrive – Agentur Muster</span><span class="sk-hl2">🏢 Agentur Muster</span><span>💻 Dieser PC</span></div><div class="sk-ex-r"><span class="sk-ord"></span>Vertragsübersicht<small>Grüner Haken = synchronisiert</small></div></div>'
+BILD_LIZENZ = '<div class="sk-lizenz"><div class="sk-liz-k ok"><b>Microsoft 365 Copilot</b><small>Zusatzlizenz je Person</small><span>✓ App-Hilfe und KI-Import</span></div><div class="sk-liz-k"><b>Copilot Chat (kostenlos)</b><small>im Browser</small><span>✗ reicht für die App nicht</span></div></div>'
+
+def ew_willkommen():
+    inhalt = f'''<div class="ew-hero"><span class="ew-logo gross">{H_LOGO}</span><div><h3>Willkommen bei der Vertragsübersicht</h3>
+<p class="kk-lead">In wenigen Schritten ist alles bereit. Sie brauchen nur Ihr Microsoft-365-Konto der Agentur. Alles lässt sich später unter Einstellungen ändern.</p></div></div>
+<div class="ew-liste">
+ <div>{ic("user")}<div><b>Mit Microsoft anmelden</b><small>Outlook, Kalender und – falls vorhanden – Copilot</small></div><span class="ew-min">2 Min.</span></div>
+ <div>{ic("sparkles")}<div><b>Copilot-Hilfe</b><small>Nur mit Lizenz „Microsoft 365 Copilot“, sonst bebilderte Erklärung</small></div><span class="ew-min">1 Min.</span></div>
+ <div>{ic("sliders")}<div><b>Ihre Daten prüfen</b><small>Name, E-Mail, Agentur – kommt automatisch aus Microsoft</small></div><span class="ew-min">2 Min.</span></div>
+ <div>{ic("folder")}<div><b>Gemeinsamen Ordner wählen</b><small>Damit das Team dieselben Kunden sieht</small></div><span class="ew-min">3 Min.</span></div>
+ <div>{ic("play")}<div><b>Kurze Einführung</b><small>Zeigt die wichtigsten Knöpfe direkt in der App</small></div><span class="ew-min">5 Min.</span></div>
+</div>'''
+    return ew_sheet('Willkommen', inhalt, zurueck=False, weiter=f'Los geht’s {ic("arrow")}', fuss_info='Kundendaten bleiben im Microsoft-365-Konto der Agentur.')
+
+def ew_anmelden(notloesung=False):
+    if notloesung:
+        zugang = f'''<div class="ex-box es-vorlage es-zugang ew-not"><div class="es-konto-t"><b>Microsoft-Zugang der Agentur fehlt noch</b><small>Diese Version kennt die IDs der Agentur noch nicht. Einmalig eintragen (Entra ID → App-Registrierung „Vertragsübersicht“ → Übersicht) – oder auf die nächste Version warten.</small></div>
+<div class="es-vz"><label>Anwendungs-ID (Client)</label><div class="kk-input mono ph">00000000-0000-0000-0000-000000000000</div></div>
+<div class="es-vz"><label>Verzeichnis-ID (Mandant)</label><div class="kk-input mono ph">00000000-0000-0000-0000-000000000000</div></div>
+<div class="es-platz"><span class="spacer"></span><button class="btn">Übernehmen</button></div></div>'''
+        knopf = f'<button class="btn primary gross" disabled style="opacity:.45">{ic("user")} Mit Microsoft anmelden</button>'
+    else:
+        zugang = f'<div class="ew-ok">{ic("check")} Zugang der Agentur ist eingebaut – nichts einzutragen.</div>'
+        knopf = f'<button class="btn primary gross">{ic("user")} Mit Microsoft anmelden</button>'
+    inhalt = f'''<h3 class="ew-h">Mit Microsoft anmelden</h3>
+<p class="kk-lead">Ein Klick öffnet den Browser. Melden Sie sich dort mit Ihrem Konto der Agentur an und bestätigen Sie. Die App sieht Ihr Passwort nie.</p>
+<div class="ew-anm"><span class="es-ms"><i></i><i></i><i></i><i></i></span><div><b>Microsoft 365</b><small>Outlook · Kalender · Copilot · OneDrive</small></div><span class="spacer"></span>{knopf}</div>
+{zugang}
+{ew_erklaerung("Nach dem Klick öffnet sich der Browser mit der Microsoft-Anmeldung. Geben Sie Ihre E-Mail und Ihr Passwort der Agentur ein. Erscheint „Berechtigungen angefordert“, klicken Sie auf „Akzeptieren“. Danach können Sie den Browser schließen – die App geht von selbst weiter.", BILD_ANMELDEN, offen=not notloesung)}'''
+    return ew_sheet('Anmelden', inhalt, weiter='Weiter', fuss_info='Ohne Anmeldung geht es auch: dann ohne Outlook, Kalender und KI.')
+
+def ew_copilot_wahl(lizenz=True):
+    if lizenz:
+        inhalt = f'''<div class="ew-angemeldet">{ic("check")} Angemeldet als <b>Tjark Sperling</b> · t.sperling@agentur-muster.de</div>
+<h3 class="ew-h">{ic("sparkles")} Copilot-Lizenz gefunden</h3>
+<p class="kk-lead">Ihr Konto hat „Microsoft 365 Copilot“. Copilot kann Sie durch die restliche Einrichtung begleiten, Fragen beantworten und später Unterlagen einlesen.</p>
+<div class="ew-wahl">
+ <div class="kk-anb on"><span class="ew-wsym">{ic("sparkles")}</span><div><b>Mit Copilot-Hilfe einrichten</b><small>Neben jedem Schritt erklärt Copilot, was zu tun ist, und beantwortet Fragen. Empfohlen.</small></div><span class="kk-sel">{ic("check")}</span><span class="ew-empf">Empfohlen</span></div>
+ <div class="kk-anb"><span class="ew-wsym grau">{ic("file")}</span><div><b>Ohne KI einrichten</b><small>Jeder Schritt hat eine Erklärung mit Bild. Copilot lässt sich später unter Hilfe verbinden.</small></div></div>
+</div>
+<div class="ew-info">{ic("lock")} Copilot bekommt nur die Hilfetexte der App und Ihre Fragen. Kundendaten gehen nie an Copilot – außer Sie lesen selbst Unterlagen ein (dann ohne Namen).</div>'''
+        return ew_sheet('Copilot', inhalt, weiter=f'Mit Copilot weiter {ic("arrow")}')
+    inhalt = f'''<div class="ew-angemeldet">{ic("check")} Angemeldet als <b>Sabine Krüger</b> · s.krueger@agentur-muster.de</div>
+<h3 class="ew-h">Keine Copilot-Lizenz – das ist in Ordnung</h3>
+<p class="kk-lead">Für Ihr Konto ist „Microsoft 365 Copilot“ nicht freigeschaltet. Die App funktioniert ohne Einschränkung, nur die KI-Hilfe und das Einlesen von Unterlagen fehlen. Jeder Schritt hat eine Erklärung mit Bild.</p>
+<div class="ew-bild breit">{BILD_LIZENZ}</div>
+<div class="ew-info">{ic("info")} Später nachholen: Lizenz in der Agentur freischalten lassen, dann Einstellungen → Hilfe → „Mit Copilot verbinden“.</div>'''
+    return ew_sheet('Copilot', inhalt, weiter=f'Ohne KI weiter {ic("arrow")}')
+
+def ew_daten(mit_ki=True):
+    feld = lambda l, w, tag=True: f'<div class="ew-feld"><label>{l}</label><div class="kk-input">{w}<span class="spacer"></span>{"<span class=ew-tag>aus Microsoft</span>" if tag else ""}</div></div>'
+    inhalt = f'''<h3 class="ew-h">Ihre Daten</h3>
+<p class="kk-lead">Die App hat Ihre Angaben aus Microsoft übernommen. Bitte kurz prüfen – alles bleibt änderbar.</p>
+<div class="ew-felder">
+{feld("Ihr Name", "Tjark Sperling")}
+{feld("Kurzname in der App", "Tjark S.", False)}
+{feld("E-Mail (Outlook-Konto)", "t.sperling@agentur-muster.de")}
+{feld("Agentur", "Agentur Muster GmbH")}
+</div>
+<div class="ew-hinweis-k">{ic("info")} Der Kurzname steht bei Aufgaben und zeigt dem Team, wer gerade in einer Übersicht arbeitet.</div>
+{"" if mit_ki else ew_erklaerung("Name und E-Mail kommen aus Ihrem Microsoft-Konto. Der Kurzname ist der Name, den Kolleginnen und Kollegen in der App sehen, zum Beispiel bei „Zuständig“ in Aufgaben oder wenn Sie gerade dieselbe Übersicht geöffnet haben. Die Agentur erscheint in der E-Mail-Vorlage.", '<div class="ew-mini"><span class="avatar a4">TS</span><div><b>Tjark S.</b><small>bearbeitet gerade „Wohnen › Hausrat“</small></div></div>')}'''
+    cp = ew_copilot([('cp', 'Hier prüfen Sie nur, ob Name und E-Mail stimmen. Der <b>Kurzname</b> ist das, was das Team in der App sieht.'),
+                     ('ich', 'Muss die E-Mail mit Outlook übereinstimmen?'),
+                     ('cp', 'Ja. Die App sendet PDFs über genau dieses Outlook-Konto. Sie kommt direkt aus Ihrer Anmeldung, deshalb passt sie schon.')],
+                    ['Was sieht das Team?', 'Kann ich das später ändern?']) if mit_ki else ''
+    return ew_sheet('Ihre Daten', inhalt, cp)
+
+def ew_ordner(gefunden=True, mit_ki=True):
+    if gefunden:
+        inhalt = f'''<h3 class="ew-h">Gemeinsamer Ordner</h3>
+<p class="kk-lead">Damit alle im Team dieselben Kunden sehen, speichert die App in einem SharePoint-Ordner, den OneDrive auf diesen PC synchronisiert. Die App hat gesucht und das gefunden:</p>
+<div class="ew-ordner on"><span class="ew-osym">{ic("folder")}</span><div><b>Agentur Muster – Vertragsübersicht</b><small>C:\\Users\\tsperling\\Agentur Muster\\Vertragsübersicht · von OneDrive synchronisiert</small><span class="ew-team">{ic("user")} Schon eingerichtet von Sabine K. · 128 Übersichten</span></div><span class="kk-sel">{ic("check")}</span></div>
+<div class="ew-ordner"><span class="ew-osym grau">{ic("folder")}</span><div><b>OneDrive – Agentur Muster</b><small>Ihr persönlicher OneDrive – nur Sie sehen die Daten</small></div></div>
+<div class="ew-ordner"><span class="ew-osym grau">{ic("monitor")}</span><div><b>Nur auf diesem Computer</b><small>Zum Ausprobieren · später jederzeit umziehen, nichts geht verloren</small></div></div>
+<div class="ew-zeile"><button class="btn">{ic("folder")} Anderen Ordner wählen …</button></div>'''
+        cp = ew_copilot([('cp', 'Ich empfehle den Ordner <b>„Agentur Muster – Vertragsübersicht“</b>. Dort arbeitet Sabine K. schon – Sie sehen dann sofort dieselben Kunden.'),
+                         ('ich', 'Was passiert, wenn ich offline bin?'),
+                         ('cp', 'Sie arbeiten normal weiter. Ihre Änderungen warten auf dem PC und OneDrive gleicht sie ab, sobald Sie wieder online sind. Nichts geht verloren.')],
+                        ['Wer sieht die Daten?', 'Ordner fehlt – was tun?']) if mit_ki else ''
+        return ew_sheet('Gemeinsamer Ordner', inhalt, cp)
+    inhalt = f'''<h3 class="ew-h">Gemeinsamer Ordner</h3>
+<div class="ew-warn">{ic("info")} Auf diesem PC ist noch kein Ordner der Agentur synchronisiert.</div>
+<p class="kk-lead">So holen Sie ihn in 3 Schritten auf den PC – danach „Erneut suchen“:</p>
+<ol class="ew-ol"><li>Im Browser SharePoint der Agentur öffnen und zum Ordner <b>„Vertragsübersicht“</b> gehen.</li><li>Oben auf <b>„Synchronisieren“</b> klicken und OneDrive öffnen lassen.</li><li>Warten, bis im Explorer links „Agentur Muster“ mit grünem Haken erscheint.</li></ol>
+<div class="ew-bild breit zwei"><div>{BILD_SYNC}</div><div>{BILD_ORDNER}</div></div>
+<div class="ew-zeile"><button class="btn primary">{ic("sync")} Erneut suchen</button><button class="btn">{ic("folder")} Ordner selbst wählen …</button><span class="spacer"></span><button class="btn ghost">Erst einmal nur auf diesem Computer</button></div>'''
+    return ew_sheet('Gemeinsamer Ordner', inhalt, '', weiter='Weiter')
+
+def ew_fertig():
+    inhalt = f'''<div class="ew-fertig"><span class="ew-haken">{ic("check")}</span><h3>Alles bereit!</h3>
+<p class="kk-lead">Die Vertragsübersicht ist eingerichtet. Möchten Sie eine kurze Einführung? Sie zeigt in 12 Schritten direkt in der App, wo alles ist – mit Pausieren und Überspringen.</p></div>
+<div class="ew-zus">
+ <div>{ic("check")}<span>Angemeldet als <b>Tjark Sperling</b></span></div>
+ <div>{ic("check")}<span>Copilot-Hilfe <b>verbunden</b></span></div>
+ <div>{ic("check")}<span>Gemeinsamer Ordner <b>Agentur Muster – Vertragsübersicht</b></span></div>
+ <div>{ic("check")}<span>Outlook und Kalender <b>bereit</b></span></div>
+</div>
+<div class="ew-info">{ic("help")} Hilfe finden Sie jederzeit unter Einstellungen → Hilfe. Dort lässt sich auch die Einrichtung erneut starten.</div>'''
+    return ew_sheet('Fertig', inhalt, '', weiter=f'{ic("play")} Einführung starten', spaeter=False).replace('<span class="spacer"></span><button class="btn primary">', '<span class="spacer"></span><button class="btn">Später</button><button class="btn primary">')
+
+# Einführung: echte App abgedunkelt, Ziel ausgespart (Position per Skript am Ziel-Element)
+TOUR_JS = '''<script>
+(function(){var z=document.querySelector(ZIEL),s=document.querySelector('.tour-spot'),b=document.querySelector('.tour-blase'),w=document.querySelector('.window').getBoundingClientRect();
+if(!z)return;var r=z.getBoundingClientRect(),p=6;s.style.left=(r.left-w.left-p)+'px';s.style.top=(r.top-w.top-p)+'px';s.style.width=(r.width+2*p)+'px';s.style.height=(r.height+2*p)+'px';
+b.style.left=Math.min(r.left-w.left,w.width-420)+'px';b.style.top=(r.bottom-w.top+18)+'px';})();
+</script>'''
+
+def tour_blase(nr, titel, text, copilot=False):
+    punkte = ''.join(f'<i class="{"on" if j == nr else ("done" if j < nr else "")}"></i>' for j in range(1, 13))
+    cp = f'<div class="tour-cp">{ic("sparkles")}<span class="ph">Copilot fragen: „Wozu ist das gut?“</span></div>' if copilot else ''
+    return f'''<div class="tour-blase"><div class="tour-pfeil"></div>
+<div class="tour-k"><span class="tour-nr">Schritt {nr} von 12</span><span class="spacer"></span><span class="tour-x" title="Beenden">{ic("x")}</span></div>
+<b>{titel}</b><p>{text}</p>{cp}
+<div class="tour-punkte">{punkte}</div>
+<div class="tour-fuss"><button class="btn sm">{ic("back")} Zurück</button><button class="btn sm ghost">{ic("pause")} Pausieren</button><span class="spacer"></span><button class="btn sm ghost">Überspringen</button><button class="btn sm primary">Weiter {ic("arrow")}</button></div></div>'''
+
+def einfuehrung_page():
+    body = editor_v1(mode='Neu', leitlinie=True)
+    ov = '<div class="tour-ov"><div class="tour-spot"></div>' + tour_blase(3, '„Aktuell“ und „Neu“', 'Links steht, was der Kunde heute hat, in <b>„Neu“</b> Ihr Vorschlag. Änderungen sind blau markiert, die Ersparnis rechnet die App selbst. <b>Probieren Sie es:</b> Klicken Sie auf „Neu“.', True) + '</div>'
+    return page('Einführung', body, ov).replace('</body>', TOUR_JS.replace('ZIEL', '".toolbar .seg"') + '</body>')
+
+def einfuehrung_pausiert_page():
+    chip = f'<div class="tour-chip">{ic("play")}<span><b>Einführung pausiert</b> · Schritt 4 von 12</span><button class="btn sm primary">Fortsetzen</button><span class="tour-x">{ic("x")}</span></div>'
+    return page('Einführung pausiert', start_body(), chip)
+
+HILFE_THEMEN = [('Erste Schritte', [('play', 'Einführung', 'fortsetzen · Schritt 4 von 12'), ('user', 'Kunde anlegen', ''), ('columns', 'Aktuell und Neu', '')]),
+                ('Übersicht bearbeiten', [('shield', 'Bereiche an- und abwählen', ''), ('grip', 'Untergruppen und Verträge', ''), ('sync', '„In Neu übernehmen“', ''), ('check', 'Vorteile und Ersparnis', '')]),
+                ('Weitergeben', [('pdf', 'PDF erstellen', ''), ('mail', 'Per Outlook senden', ''), ('monitor', 'Auf Desktop speichern', '')]),
+                ('Im Team', [('tasks', 'Aufgaben und Erinnerungen', ''), ('cloud', 'Gemeinsamer Ordner', ''), ('sparkles', 'Unterlagen per KI einlesen', '')])]
+
+def hilfe_overlay(copilot=True, suche=False):
+    nav = [('sliders', 'Allgemein'), ('sparkles', 'KI-Konto'), ('mail', 'Outlook'), ('cloud', 'Speicherort'),
+           ('ext', 'Schnellstart'), ('file', 'Vorlagen'), ('lock', 'Datenschutz'), ('help', 'Hilfe')]
+    nh = ''.join(f'<div class="kk-nav-i{" on" if n == "Hilfe" else ""}">{ic(i)}{n}</div>' for i, n in nav)
+    if suche:
+        tl = f'''<div class="hi-treffer-t">3 Treffer für „senden“</div>
+<div class="hi-t on">{ic("mail")}<div><b>Per Outlook <mark>senden</mark></b><small>PDF direkt aus der App an den Kunden <mark>senden</mark></small></div></div>
+<div class="hi-t">{ic("pdf")}<div><b>PDF erstellen</b><small>… und anschließend <mark>senden</mark> oder speichern</small></div></div>
+<div class="hi-t">{ic("lock")}<div><b>Passwort für PDFs</b><small>Passwort getrennt vom PDF <mark>senden</mark></small></div></div>'''
+    else:
+        tl = ''
+        for g, ts in HILFE_THEMEN:
+            tl += f'<div class="hi-g">{g}</div>'
+            for s, t, z in ts:
+                tl += f'<div class="hi-t{" on" if t == "Per Outlook senden" else ""}">{ic(s)}<div><b>{t}</b>{f"<small>{z}</small>" if z else ""}</div></div>'
+    if copilot:
+        frage = f'''<div class="hi-cp">
+ <div class="cp-kopf">{ic("sparkles")}<b>Copilot fragen</b><span class="spacer"></span><span class="cp-an">verbunden</span></div>
+ <div class="cp-msg me">Kann ich die Mail vor dem Senden noch ändern?</div>
+ <div class="cp-msg">Ja. Schalten Sie unter <b>Einstellungen → Outlook</b> „E-Mail vor dem Senden in Outlook öffnen“ ein. Dann öffnet sich die fertige Mail in Outlook und Sie senden selbst. <span class="cp-quelle">Quelle: Hilfe „Per Outlook senden“</span></div>
+ <div class="cp-in"><span class="cp-feld"><span class="ph">Ihre Frage zur App …</span></span><span class="cp-send">{ic("send")}</span></div>
+ <div class="cp-hinweis">{ic("lock")} Copilot bekommt nur die Hilfetexte und Ihre Frage – keine Kundendaten.</div>
+</div>'''
+    else:
+        frage = f'''<div class="hi-verb"><div class="hi-verb-k">{ic("sparkles")}<div><b>Mit Copilot verbinden</b><small>Fragen in eigenen Worten stellen und Unterlagen einlesen lassen. Braucht die Lizenz „Microsoft 365 Copilot“.</small></div><span class="spacer"></span><button class="btn">Lizenz prüfen</button></div>
+<div class="ew-bild breit">{BILD_LIZENZ}</div>
+<small class="hi-klein">Keine Lizenz? Die Agentur kann sie im Microsoft-365-Admin-Center je Person zuweisen. Die Hilfe hier funktioniert immer – auch ohne KI.</small></div>'''
+    inhalt = f'''<div class="kk-titel"><h3>{ic("help")} Hilfe</h3><span class="spacer"></span><button class="btn sm">{ic("play")} Einführung fortsetzen</button><button class="btn sm ghost">Einrichtung erneut starten</button></div>
+<div class="hi-grid">
+ <div class="hi-liste"><div class="kk-input hi-suche">{ic("search")}{"senden" if suche else '<span class="ph">Hilfe durchsuchen …</span>'}</div>{tl}</div>
+ <div class="hi-thema">
+  <h4>{ic("mail")} Per Outlook senden</h4>
+  <p>Im Dialog <b>„PDF / E-Mail“</b> den Schalter <b>„Per E-Mail senden“</b> einschalten, Empfänger eintippen (Vorschläge kommen aus Outlook) und <b>„Erstellen &amp; senden“</b> klicken. Die Mail liegt danach wie gewohnt in Outlook unter „Gesendete Elemente“.</p>
+  <div class="hi-bild"><img src="bilder/app-m5b-pdf-mail.png" alt=""><span class="hi-bild-z">Screenshot aus der App</span></div>
+  <div class="hi-knoepfe"><button class="btn primary">{ic("play")} In der App zeigen</button><span class="hi-klein">Öffnet eine Übersicht und hebt den Knopf hervor.</span></div>
+  {frage}
+ </div>
+</div>'''
+    fuss = (f'<button class="btn">{ic("copy")} Diagnose kopieren</button><span class="kk-fuss">{ic("info")} Für den Support: Version, Anmeldung, Ordner, letzte Fehler – ohne Kundendaten.</span>'
+            f'<span class="spacer"></span><button class="btn primary">Fertig</button>')
+    return f'''<div class="overlay"><div class="sheet kk1 es1 hi1">
+<header><h2>Einstellungen</h2><p>Tjark S. · Was nur für Sie gilt und was für die ganze Agentur, steht neben jedem Titel.</p></header>
+<div class="kk-grid"><nav class="kk-nav">{nh}</nav><div class="body">{inhalt}</div></div>
+<footer>{fuss}</footer></div></div>'''
+
+M6_SEITEN = {
+ 'einrichtung-willkommen.html': ('M6 · Einrichtung 1: Willkommen', 'Erster Start: Überblick, 5 Schritte, etwa 10 Minuten', lambda: page('Einrichtung – Willkommen', leere_app(), ew_willkommen())),
+ 'einrichtung-anmelden.html': ('M6 · Einrichtung 2: Mit Microsoft anmelden', 'IDs der Agentur fest eingebaut, ein Klick, Erklärung mit Bild', lambda: page('Einrichtung – Anmelden', leere_app(), ew_anmelden())),
+ 'einrichtung-anmelden-ids.html': ('M6 · Einrichtung 2b: Notlösung IDs eintragen', 'Nur solange die IDs nicht eingebaut sind', lambda: page('Einrichtung – Anmelden (IDs)', leere_app(), ew_anmelden(notloesung=True))),
+ 'einrichtung-copilot.html': ('M6 · Einrichtung 3: Copilot-Lizenz gefunden', 'Direkt nach der Anmeldung: „Mit Copilot-Hilfe einrichten“ (empfohlen) oder „Ohne KI“', lambda: page('Einrichtung – Copilot', leere_app(), ew_copilot_wahl())),
+ 'einrichtung-copilot-ohne.html': ('M6 · Einrichtung 3b: Keine Copilot-Lizenz', 'Kurzer bebilderter Hinweis, weiter ohne KI, später nachholbar', lambda: page('Einrichtung – ohne Copilot', leere_app(), ew_copilot_wahl(lizenz=False))),
+ 'einrichtung-daten.html': ('M6 · Einrichtung 4: Ihre Daten mit Copilot', 'Aus Microsoft übernommen, änderbar; Copilot-Bereich mit Erklärung und Fragen', lambda: page('Einrichtung – Ihre Daten', leere_app(), ew_daten())),
+ 'einrichtung-daten-ohne-ki.html': ('M6 · Einrichtung 4b: Ihre Daten ohne KI', 'Erklärung aufgeklappt (Text + Bild)', lambda: page('Einrichtung – Ihre Daten ohne KI', leere_app(), ew_daten(mit_ki=False))),
+ 'einrichtung-ordner.html': ('M6 · Einrichtung 5: Gemeinsamer Ordner gefunden', 'Vorschlag aus den synchronisierten Ordnern, Copilot empfiehlt', lambda: page('Einrichtung – Ordner', leere_app(), ew_ordner())),
+ 'einrichtung-ordner-fehlt.html': ('M6 · Einrichtung 5b: Ordner nicht gefunden', 'Bebilderte Anleitung „Synchronisieren“, Erneut suchen, nur dieser Computer', lambda: page('Einrichtung – Ordner fehlt', leere_app(), ew_ordner(gefunden=False))),
+ 'einrichtung-fertig.html': ('M6 · Einrichtung 6: Fertig', 'Zusammenfassung, „Einführung starten“ oder „Später“', lambda: page('Einrichtung – Fertig', leere_app(), ew_fertig())),
+ 'einfuehrung.html': ('M6 · Einführung mit Hervorhebung', 'Echte App abgedunkelt, Sprechblase, Zurück/Weiter/Überspringen/Pausieren/Beenden, Fortschritt', einfuehrung_page),
+ 'einfuehrung-pausiert.html': ('M6 · Einführung pausiert', 'Kleiner Hinweis unten: Fortsetzen oder schließen', einfuehrung_pausiert_page),
+ 'hilfe.html': ('M6 · Einstellungen → Hilfe mit Copilot', 'Themen, Suche, Screenshot, „In der App zeigen“, Copilot-Fragefeld, Diagnose kopieren', lambda: page('Hilfe', start_body(), hilfe_overlay())),
+ 'hilfe-suche.html': ('M6 · Hilfe: Suche', 'Treffer mit Markierung', lambda: page('Hilfe – Suche', start_body(), hilfe_overlay(suche=True))),
+ 'hilfe-ohne-copilot.html': ('M6 · Hilfe ohne Copilot', 'Karte „Mit Copilot verbinden“ + bebilderte Lizenz-Erklärung', lambda: page('Hilfe – ohne Copilot', start_body(), hilfe_overlay(copilot=False))),
+}
+
 # ---------------- Index ----------------
 def index_page():
     items = [('start.html', 'Startseite', 'Schnellstart-Kacheln, zuletzt bearbeitete Kunden, fällige Aufgaben'),
@@ -1860,6 +2124,7 @@ def index_page():
              ('mehrbenutzer.html', 'Gemeinsam bearbeiten', 'Zwei Personen in derselben Übersicht: Cursor mit Namen, Änderung „gerade eben“, keine Sperre'),
              ('mehrbenutzer-offline.html', 'Gemeinsam bearbeiten: offline', 'Ohne Verbindung weiterarbeiten, später automatisch zusammengeführt'),
              ('pdf.html', 'PDF-Vorschau (A4)', 'So sieht das PDF aus: Aktuell, Neu, Vergleichsseite · Varianten: mit Titel im Kopf, ohne Ersparnis')]
+    items += [(u, t, d) for u, (t, d, _) in M6_SEITEN.items()]
     h = ''.join(f'<a class="item" href="{u}"><span class="n">{i+1}</span><div><b>{t}</b><span>{d}</span></div></a>' for i, (u, t, d) in enumerate(items))
     return f'''<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1909,6 +2174,7 @@ files = {
  'pdf-titel.html': pdf_page_v1(titel=True),
  'pdf-ohne-ersparnis.html': pdf_page_v1(ersparnis=False),
 }
+files.update({n: f() for n, (_, _, f) in M6_SEITEN.items()})
 for n, c in files.items():
     open(os.path.join(OUT, n), 'w', encoding='utf-8').write(c)
 
