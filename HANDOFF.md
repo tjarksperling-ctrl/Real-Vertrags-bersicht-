@@ -914,7 +914,7 @@ Konkret unübersichtlich:
 
 - Geplante Aufgabe „Nachtarbeit fortsetzen“ angelegt (`trig_019rpuv5MAbMHAwiVV3sZ4gL`), bei der Übergabe wieder gelöscht.
 - **Aufgabe 6 erledigt:** `TESTS-AGENTUR.md` (9 Punkte: Version/Update, Anmeldung, Assistent, Outlook senden, Kalender, KI-Import, zwei PCs, offline/online, PDF; je Punkt Häkchen + Ergebnisfeld) und Druckfassung `TESTS-AGENTUR.pdf` (`node werkzeug/anleitung-pdf.mjs TESTS-AGENTUR.md`). Anleitung A6 verweist auf das PDF (zweimal ausdrucken).
-- **Aufgabe 7 erledigt:** Workflow `auslieferung.yml` auf `actions/checkout@v6`, `setup-node@v6`, `upload-artifact@v6` (alle `node24`, geprüft in deren `action.yml`). Version **0.3.0** (`package.json`, `package-lock.json`), Demo-Update zeigt 0.3.1. Installer per `[bauen]` (Commit `296da38`, Lauf `47441948657`) – Ergebnis siehe Übergabeprotokoll Teil 5.
+- **Aufgabe 7 erledigt:** Workflow `auslieferung.yml` auf `actions/checkout@v6`, `setup-node@v6`, `upload-artifact@v6` (alle `node24`, geprüft in deren `action.yml`). Version **0.3.0** (`package.json`, `package-lock.json`), Demo-Update zeigt 0.3.1. Installer per `[bauen]` (Commit `296da38`, Lauf `47441948657`): **erfolgreich**, Artefakt `installer-Windows` (~131 MB), keine Node-20-Warnung mehr. Nichts veröffentlicht.
 - **Aufgabe 8 begonnen – Selbstprüfung, bisher geprüft und behoben:**
   - Kalender-Abgleich lief parallel, wenn während eines Graph-Aufrufs weiter getippt wurde → doppelte Termine möglich. Jetzt je Übersicht nacheinander (`kalenderKette` in `speicher.ts`).
   - `terminSetzen`: PATCH-Fehler führte immer zur Neuanlage (auch offline/429 → Doppel). Jetzt nur bei 400/404 (Termin fehlt bzw. aus fremdem Kalender).
@@ -926,3 +926,15 @@ Konkret unübersichtlich:
 ### Vorläufige Entscheidungen (Fortsetzung)
 24. **Test-Checkliste auch als PDF** (`TESTS-AGENTUR.pdf`), je PC ein Ausdruck.
 25. **Actions-Version v6** (nicht die neueste v7): node24, ausgereift, ohne Umstellungen am Workflow.
+
+## Übergabeprotokoll Sitzung 32 (Teil 5, 05.12.2026 nachts)
+
+- **Branch:** `claude/funny-ptolemy-gyi46v`, alles committet und gepusht. Tests 216/216, Typprüfung, Build grün. **Version 0.3.0**, Installer gebaut (nicht veröffentlicht).
+- **Erledigt:** Aufgaben 1–7 des Nachtauftrags, Aufgabe 8 Selbstprüfung teilweise (siehe Teil 5 Fortschritt).
+- **Weiter (Nacht-Regeln, Vorläufige Entscheidungen ab Nr. 26, Übergabe-Auslöser laut CLAUDE.md):**
+  1. Aufgabe 8: Selbstprüfung der restlichen Dateien (Liste „Noch zu prüfen“ in Teil 5), Funde beheben, Tests/Typprüfung/Build grün. Liegen danach Code-Änderungen vor: erneut `[bauen]` und Lauf prüfen.
+  2. Freigabeliste in HANDOFF.md (Mockup-/Screenshot-Namen, Entscheidungen 1–25+, offene Fragen wie Microsoft-IDs, Copilot-Lizenz-Erkennung, Update-Test 0.1.0 → 0.2.0; je Punkt ein Satz; als Auswahl-Rückfragen mit max. 4 je Runde vorbereitet).
+  3. STOPP mit kurzer Freigabeliste und Übergabeprotokoll (Prompt für den Morgen: zuerst nach Update-Test 0.1.0 → 0.2.0 fragen, dann 0.3.0 per `[veroeffentlichen]` erst nach Freigabe).
+
+**Prompt für den nächsten Chat:**
+> Lies HANDOFF.md auf dem Branch claude/funny-ptolemy-gyi46v und arbeite nach CLAUDE.md, dem Abschnitt „Auftrag für die Nacht – Sitzung 32“ und dem neuesten „Übergabeprotokoll Sitzung 32“ (Teil 5 oder später). Arbeite direkt auf dem Branch claude/funny-ptolemy-gyi46v weiter und pushe dorthin. Prüfe zuerst mit `npm install && npm test && npm run typecheck && npm run build`, dass alles grün ist. Versuche als Erstes, mit create_trigger eine stündliche geplante Aufgabe in diese Sitzung anzulegen („Nachtarbeit fortsetzen“: falls unterbrochen, z. B. durch das 5-h-Nutzungslimit, sofort weitermachen; sonst nichts tun), und lösche sie am Ende (wird das abgelehnt, ohne sie weiterarbeiten). Mach dann nahtlos mit den offenen Punkten aus dem Übergabeprotokoll weiter nach den Nacht-Regeln: keine Rückfragen, Annahmen als „Vorläufige Entscheidung“ (fortlaufend nummeriert) in HANDOFF.md, Tests für neue Logik, Tests/Typprüfung/Build grün, Screenshots für neue Abläufe, Selbstprüfung des Diffs, regelmäßig committen und pushen, nichts veröffentlichen (Installer nur per `[bauen]`). Übergib nach den festen Auslösern in CLAUDE.md (spätestens bei etwa 15 % Kontext): Übergabeprotokoll in HANDOFF.md schreiben, pushen und automatisch eine neue Sitzung (create_session, gleicher Branch) mit diesem Prompt starten, dann die geplante Aufgabe dieser Sitzung löschen. Am Ende aller Aufgaben: STOPP mit kurzer Freigabeliste und Übergabeprotokoll. Morgen fragst du mich zuerst nach dem Ergebnis des Update-Tests 0.1.0 → 0.2.0 und gehst dann die Freigabeliste per Auswahl-Rückfragen (max. 4 je Runde) mit mir durch.
