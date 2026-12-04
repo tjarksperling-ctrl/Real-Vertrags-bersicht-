@@ -539,7 +539,193 @@ async function m5bKi() {
   }
 }
 
-const schritte = { m2, m3, m4, m5, m5c, m5b, m5bOutlook, m5bZugang, m5bKi };
+/** Benutzerordner mit OneDrive-/SharePoint-Ordnern wie auf einem Agentur-PC (für die Ordnersuche). */
+function homeMitOneDrive(mitSharePoint = true) {
+  const home = mkdtempSync(join(tmpdir(), 'vtue-home-'));
+  mkdirSync(join(home, 'OneDrive - Agentur Muster'), { recursive: true });
+  if (mitSharePoint) mkdirSync(join(home, 'Agentur Muster', 'Vertragsübersicht - Dokumente'), { recursive: true });
+  return home;
+}
+
+/** M6: Einrichtung mit Copilot, Einführung, Hilfe mit Copilot. */
+async function m6() {
+  const home = homeMitOneDrive();
+  const { app, win, daten } = await starten({ VTUE_MS_DEMO: '1', VTUE_EINRICHTUNG: '1', VTUE_HOME: home });
+  try {
+    await win.waitForSelector('.sheet.ew1');
+    await pause(300);
+    await bild(win, 'm6-einrichtung-willkommen');
+    await win.click('.ew1 footer .btn.primary');
+    await pause(200);
+    await bild(win, 'm6-einrichtung-anmelden');
+    await win.click('.ew-anm .btn.primary');
+    await win.waitForSelector('.ew-wahl');
+    await pause(300);
+    await bild(win, 'm6-einrichtung-copilot');
+    await win.click('.ew1 footer .btn.primary');
+    await win.waitForSelector('.ew1.mit-cp .ew-felder');
+    await win.click('.cp-chip >> nth=0');
+    await win.waitForSelector('.ew-cp .cp-msg:not(.me):not(.cp-denkt) >> nth=1');
+    await pause(300);
+    await bild(win, 'm6-einrichtung-daten');
+    await win.click('.ew1 footer .btn.primary');
+    await win.waitForSelector('.ew-ordner.on');
+    await pause(300);
+    await bild(win, 'm6-einrichtung-ordner');
+    await win.click('.ew1 footer .btn.primary');
+    await win.waitForSelector('.ew-fertig');
+    await pause(200);
+    await bild(win, 'm6-einrichtung-fertig');
+    await win.click('.ew1 footer .btn.primary:has-text("Einführung starten")');
+    // Ordnerwechsel lädt die Oberfläche neu, danach läuft die Einführung
+    await win.waitForSelector('.tour-blase', { timeout: 20000 });
+    await pause(700);
+    await bild(win, 'm6-einfuehrung-1');
+    await win.click('.tour-blase .btn.primary');
+    await win.click('.tour-blase .btn.primary');
+    await win.waitForSelector('.tour-blase:has-text("„Aktuell“ und „Neu“")');
+    await pause(800);
+    await bild(win, 'm6-einfuehrung');
+    await win.click('.tour-blase .btn:has-text("Pausieren")');
+    await win.waitForSelector('.tour-chip');
+    await pause(300);
+    await bild(win, 'm6-einfuehrung-pausiert');
+    await win.click('.nav li:has-text("Übersicht")').catch(() => {});
+    await win.click('.einst-knopf');
+    await win.click('.kk-nav-i:has-text("Hilfe")');
+    await win.click('.hi-t:has-text("Per Outlook senden")');
+    await win.fill('.hi-cp .cp-feld', 'Kann ich die Mail vor dem Senden noch ändern?');
+    await win.click('.hi-cp .cp-send');
+    await win.waitForSelector('.hi-cp .cp-msg:not(.me):not(.cp-denkt)');
+    await pause(300);
+    await bild(win, 'm6-hilfe');
+    await win.fill('.hi-suche input', 'senden');
+    await pause(300);
+    await bild(win, 'm6-hilfe-suche');
+    await win.click('.hi-t >> nth=0');
+    await win.click('.hi-knoepfe .btn.primary');
+    await win.waitForSelector('.tour-blase');
+    await pause(800);
+    await bild(win, 'm6-hilfe-zeigen');
+  } finally {
+    await app.close();
+    rmSync(daten, { recursive: true, force: true });
+    rmSync(home, { recursive: true, force: true });
+  }
+}
+
+/** M6 ohne Copilot-Lizenz: Hinweis, Erklärungen mit Bild, Ordner fehlt, Hilfe „Mit Copilot verbinden“. */
+async function m6Ohne() {
+  const home = homeMitOneDrive(false);
+  rmSync(join(home, 'OneDrive - Agentur Muster'), { recursive: true, force: true });
+  const { app, win, daten } = await starten({ VTUE_MS_DEMO: '1', VTUE_MS_DEMO_COPILOT: '0', VTUE_EINRICHTUNG: '1', VTUE_HOME: home });
+  try {
+    await win.waitForSelector('.sheet.ew1');
+    await win.click('.ew1 footer .btn.primary');
+    await win.click('.ew-anm .btn.primary');
+    await win.waitForSelector('.ew-bild.breit');
+    await pause(300);
+    await bild(win, 'm6-einrichtung-copilot-ohne');
+    await win.click('.ew1 footer .btn.primary');
+    await win.waitForSelector('.ew-erkl .ew-bild');
+    await pause(300);
+    await bild(win, 'm6-einrichtung-daten-ohne-ki');
+    await win.click('.ew1 footer .btn.primary');
+    await win.waitForSelector('.ew-warn');
+    await pause(300);
+    await bild(win, 'm6-einrichtung-ordner-fehlt');
+    await win.click('.ew1 footer .btn.ghost:has-text("Später einrichten")');
+    await win.click('.einst-knopf');
+    await win.click('.kk-nav-i:has-text("Hilfe")');
+    await win.waitForSelector('.hi-verb');
+    await pause(300);
+    await bild(win, 'm6-hilfe-ohne-copilot');
+  } finally {
+    await app.close();
+    rmSync(daten, { recursive: true, force: true });
+    rmSync(home, { recursive: true, force: true });
+  }
+}
+
+/** M6: Notlösung, solange die Microsoft-IDs nicht eingebaut sind. */
+async function m6Ids() {
+  const { app, win, daten } = await starten({ VTUE_MS_DEMO: '1', VTUE_MS_DEMO_ZUGANG: '0', VTUE_EINRICHTUNG: '1' });
+  try {
+    await win.waitForSelector('.sheet.ew1');
+    await win.click('.ew1 footer .btn.primary');
+    await win.waitForSelector('.ew-not');
+    await pause(300);
+    await bild(win, 'm6-einrichtung-anmelden-ids');
+  } finally {
+    await app.close();
+    rmSync(daten, { recursive: true, force: true });
+  }
+}
+
+/** Bilder für Einstellungen → Hilfe (JPEG, in die App eingebunden: src/renderer/public/hilfe). */
+async function hilfe() {
+  const ziel = join(wurzel, 'src/renderer/public/hilfe');
+  mkdirSync(ziel, { recursive: true });
+  const { app, win, daten } = await starten({ VTUE_MS_DEMO: '1', VTUE_MS_DEMO_ANGEMELDET: '1' });
+  const foto = (name) => win.screenshot({ path: join(ziel, name), type: 'jpeg', quality: 70 });
+  const einst = async (seite) => {
+    await win.keyboard.press('Escape');
+    await win.click('.einst-knopf');
+    await win.click(`.kk-nav-i:has-text("${seite}")`);
+    await pause(400);
+  };
+  try {
+    // Themen mit „In der App zeigen“: Stelle hervorgehoben
+    for (const [thema, datei] of [
+      ['Kunde anlegen', 'kunde-anlegen.jpg'],
+      ['Kundenakte', 'kundenakte.jpg'],
+      ['Aktuell', 'aktuell-neu.jpg'],
+      ['Bereiche', 'bereiche.jpg'],
+      ['Untergruppen', 'untergruppen.jpg'],
+      ['übernehmen', 'sync.jpg'],
+      ['Vorteile', 'vorteile.jpg'],
+      ['PDF', 'pdf.jpg'],
+      ['Desktop', 'desktop.jpg'],
+      ['Aufgaben', 'aufgaben.jpg'],
+    ]) {
+      await einst('Hilfe');
+      await win.click(`.hi-t:has-text("${thema}") >> nth=0`);
+      await win.click('.hi-knoepfe .btn.primary');
+      await win.waitForSelector('.tour-blase');
+      await pause(900);
+      await foto(datei);
+      await win.click('.tour-blase .btn.primary');
+    }
+    await einst('Speicherort');
+    await foto('ordner.jpg');
+    await einst('Outlook');
+    await foto('anmeldung.jpg');
+    await einst('KI-Konto');
+    await foto('copilot.jpg');
+    await einst('Allgemein');
+    await win.click('.ex-sec:has-text("Version und Updates")').catch(() => {});
+    await foto('updates.jpg');
+    await win.keyboard.press('Escape');
+    // PDF-Dialog mit E-Mail und KI-Import
+    await bergerOeffnen(win);
+    await win.click('[data-tour="pdf"]');
+    await win.waitForSelector('.ex-sec-row:has-text("Per E-Mail senden")');
+    await win.click('.ex-sec-row:has-text("Per E-Mail senden") .switch');
+    await pause(400);
+    await foto('outlook.jpg');
+    await win.keyboard.press('Escape');
+    await win.click('.mehr-menu .btn.icon');
+    await win.click('.ub-mi:has-text("Unterlagen per KI einlesen")');
+    await win.waitForSelector('.sheet.ki1');
+    await pause(400);
+    await foto('ki-import.jpg');
+  } finally {
+    await app.close();
+    rmSync(daten, { recursive: true, force: true });
+  }
+}
+
+const schritte = { m2, m3, m4, m5, m5c, m5b, m5bOutlook, m5bZugang, m5bKi, m6, m6Ohne, m6Ids, hilfe };
 for (const [name, fn] of Object.entries(schritte)) {
   if (was === 'alle' || was === name) {
     console.log(`Screenshots ${name} …`);

@@ -29,7 +29,16 @@ import {
   type UebersichtInfo,
   FERN,
   type FremdMarke,
+  TOUR_NEU,
+  tourEinzeln,
+  tourLesen,
+  tourSpeicherbar,
+  tourStarten,
+  type TourOrt,
+  type TourStand,
 } from '../../shared';
+import { Einrichtung, type EinrichtungErgebnis } from './einrichtung/Einrichtung';
+import { Einfuehrung } from './einfuehrung/Einfuehrung';
 import type { AppBefehl, AppInfo, VtueMeta } from '../../shared/api';
 import { gespeichertLaden, Speicher, type Gespeichert } from './daten/speicher';
 import { demoEinstellungen } from './daten/demo';
@@ -47,7 +56,7 @@ import { EinstellungenDialog, KuerzelListe, type EinstSeite } from './dialoge/Ei
 import { DesktopDialog } from './dialoge/Desktop';
 import { Rueckfrage } from './dialoge/Rueckfrage';
 
-type Dialog = null | { art: 'neuerKunde' } | { art: 'einstellungen'; seite: EinstSeite } | { art: 'kuerzel' } | { art: 'desktop' } | { art: 'uebersichtLoeschen'; info: UebersichtInfo };
+type Dialog = null | { art: 'neuerKunde' } | { art: 'einstellungen'; seite: EinstSeite; thema?: string } | { art: 'kuerzel' } | { art: 'desktop' } | { art: 'uebersichtLoeschen'; info: UebersichtInfo };
 
 type Seite = { art: 'start' } | { art: 'aufgaben' } | { art: 'kunde'; id: string };
 
@@ -117,6 +126,9 @@ function Oberflaeche({ speicher, info, gespeichert, setGespeichert }: { speicher
   const marken = useMemo(() => (offen ? new Map(speicher.markenFuer(offen.id)) : new Map<string, FremdMarke>()), [speicher, offen?.id, markenStand]);
   const mitarbeit = useMitarbeit(offen?.id ?? null, ablage?.gemeinsam ? ablage.ich.id : null, marken);
   const team = e.team.map((t) => t.name);
+  // M6: Einrichtung beim ersten Start, Einführung mit Hervorhebung
+  const [einrichtung, setEinrichtung] = useState(() => info.einrichtungAuto && !e.einrichtung?.fertig);
+  const [tour, setTourLokal] = useState<TourStand>(() => tourLesen(e.tour));
 
   const kundeName = useCallback((kundeId: string) => leseBestand(speicher.bestand).kunden.find((k) => k.id === kundeId)?.name, [speicher]);
 
@@ -138,6 +150,12 @@ function Oberflaeche({ speicher, info, gespeichert, setGespeichert }: { speicher
     [setGespeichert],
   );
   const einstellungen = (teil: Partial<Einstellungen>) => speichern({ ...gespeichert, einstellungen: { ...gespeichert.einstellungen, ...teil } });
+
+  const setTour = (s: TourStand) => {
+    setTourLokal(s);
+    const neu = tourSpeicherbar(tourLesen(gespeichert.einstellungen.tour), s);
+    if (JSON.stringify(neu) !== JSON.stringify(gespeichert.einstellungen.tour)) einstellungen({ tour: neu });
+  };
 
   const oeffnen = useCallback(
     async (uebersichtId: string, opt: { aufgaben?: boolean; titel?: boolean } = {}) => {
@@ -204,6 +222,62 @@ function Oberflaeche({ speicher, info, gespeichert, setGespeichert }: { speicher
     speicher.uebersichtHinzufuegen(kundeId, u);
     protokoll('Übersicht angelegt', kundeId, u.titel);
     void oeffnen(u.id, { titel: true });
+  };
+
+  /** Übersicht für die Einführung: die zuletzt geänderte – fehlt jede, wird ein Beispielkunde angelegt. */
+  const tourUebersicht = (): { kundeId: string; id: string } => {
+    const b = leseBestand(speicher.bestand);
+    const u = [...b.uebersichten].sort((x, y) => (y.geaendert ?? '').localeCompare(x.geaendert ?? ''))[0];
+    if (u) return { kundeId: u.kundeId, id: u.id };
+    const vorlage = gespeichert.vorlagen.find((v) => v.standard) ?? gespeichert.vorlagen[0];
+    const kunde = neuerKunde('Beispiel – Familie Muster');
+    const nu = neueUebersicht(kunde.id, vorlage ? fassungAusVorlage(vorlage) : leereFassung());
+    nu.titel = titelVorschlag(new Date(), 'Einführung');
+    speicher.anlegen(kunde, nu);
+    protokoll('Beispielkunde für die Einführung angelegt', kunde.id, nu.titel);
+    return { kundeId: kunde.id, id: nu.id };
+  };
+
+  const tourOrt = async (ort: TourOrt) => {
+    if (ort === 'start') {
+      if (offen || seite.art !== 'start') zurStart();
+      return;
+    }
+    if (ort === 'kundenakte') {
+      const kid = offen ? leseUebersicht(offen.doc).kundeId : seite.art === 'kunde' ? seite.id : tourUebersicht().kundeId;
+      setOffen(null);
+      setSeite({ art: 'kunde', id: kid });
+      return;
+    }
+    if (!offen) {
+      const z = tourUebersicht();
+      setSeite({ art: 'kunde', id: z.kundeId });
+      await oeffnen(z.id);
+    }
+    setAnsicht(ort);
+    setLeisteOffen(false);
+  };
+
+  const einrichtungFertig = async (r: EinrichtungErgebnis | null) => {
+    const teil: Partial<Einstellungen> = {
+      einrichtung: { fertig: true, mitCopilot: r?.mitCopilot ?? false },
+      ...(r?.einfuehrung ? { tour: tourStarten(TOUR_NEU, true) } : {}),
+    };
+    const g = { ...gespeichert, einstellungen: { ...gespeichert.einstellungen, ...teil } };
+    setGespeichert(g);
+    await window.api.einstellungenSpeichern(g);
+    setEinrichtung(false);
+    if (r?.einfuehrung) setTourLokal(tourStarten(TOUR_NEU, true));
+    if (r?.ort) {
+      await speicher.sofortSpeichern();
+      const w = await window.api.ablageWechseln(r.ort);
+      if (!w.ok) setMeldung(`Der Ordner konnte nicht übernommen werden: ${w.fehler ?? ''} – unter Einstellungen → Speicherort erneut versuchen.`);
+      return; // bei Erfolg lädt die Oberfläche neu
+    }
+    if (r) {
+      const p = await window.api.profil();
+      if (p.kurzname && p.kurzname !== info.benutzer) window.location.reload();
+    }
   };
 
   const pin = (id: string, an: boolean) => {
@@ -498,6 +572,26 @@ function Oberflaeche({ speicher, info, gespeichert, setGespeichert }: { speicher
             return docs.filter((d): d is Y.Doc => !!d).map((d) => ({ u: leseUebersicht(d), daten: Y.encodeStateAsUpdate(d) }));
           }}
           onProtokoll={protokoll}
+          hilfe={{
+            tour,
+            ...(dialog.thema ? { thema: dialog.thema } : {}),
+            kundennamen: bestand.kunden.map((k) => k.name),
+            onEinfuehrung: (vonVorn) => {
+              setDialog(null);
+              setTour(tourStarten(tour, vonVorn));
+            },
+            onZeigen: (id) => {
+              const t = tourEinzeln(id);
+              if (!t) return;
+              setDialog(null);
+              setTourLokal(t);
+            },
+            onEinrichtung: () => {
+              setDialog(null);
+              setEinrichtung(true);
+            },
+            onCopilotVerbunden: () => einstellungen({ einrichtung: { fertig: true, mitCopilot: true } }),
+          }}
         />
       )}
       {dialog?.art === 'desktop' && offen && kunde && (
@@ -548,6 +642,10 @@ function Oberflaeche({ speicher, info, gespeichert, setGespeichert }: { speicher
             </footer>
           </div>
         </div>
+      )}
+      {einrichtung && <Einrichtung ablage={ablage} onFertig={(r) => void einrichtungFertig(r)} onSpaeter={() => void einrichtungFertig(null)} />}
+      {!einrichtung && !dialog && (tour.status === 'laeuft' || tour.status === 'pausiert') && (
+        <Einfuehrung stand={tour} onStand={setTour} onOrt={(o) => void tourOrt(o)} mitCopilot={!!e.einrichtung?.mitCopilot} />
       )}
       <OfflineHinweis s={ablage} />
       {meldung && (

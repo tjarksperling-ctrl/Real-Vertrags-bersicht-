@@ -18,7 +18,9 @@ export function useCopilotGespraech(kontext: Omit<CopilotFrage, 'frage'>, start?
   const [verlauf, setVerlauf] = useState<Nachricht[]>(start ? [{ von: 'cp', text: start }] : []);
   const [laeuft, setLaeuft] = useState(false);
   const schluessel = `${kontext.schritt ?? ''}|${kontext.tour ?? ''}|${kontext.thema ?? ''}`;
-  useEffect(() => setVerlauf(start ? [{ von: 'cp', text: start }] : []), [schluessel, start]);
+  useEffect(() => {
+    setVerlauf(start ? [{ von: 'cp', text: start }] : []);
+  }, [schluessel, start]);
   const fragen = async (frage: string) => {
     const f = frage.trim();
     if (!f || laeuft) return;
@@ -52,7 +54,9 @@ export function CopilotBereich({
   const { verlauf, laeuft, fragen } = useCopilotGespraech({ ...(schritt ? { schritt } : {}), ...(thema ? { thema } : {}), ...(tour ? { tour } : {}) }, start);
   const [eingabe, setEingabe] = useState('');
   const ende = useRef<HTMLDivElement>(null);
-  useEffect(() => ende.current?.scrollIntoView?.({ block: 'end' }), [verlauf.length, laeuft]);
+  useEffect(() => {
+    ende.current?.scrollIntoView?.({ block: 'end' });
+  }, [verlauf.length, laeuft]);
   const offen = vorschlaege.filter((v) => !verlauf.some((n) => n.von === 'ich' && n.text === v));
   return (
     <aside className={cls} aria-label="Copilot">

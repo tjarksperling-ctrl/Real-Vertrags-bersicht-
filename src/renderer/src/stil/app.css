@@ -488,3 +488,30 @@ table.review1 .unsure .ki-feld { color: var(--orange); width: 80px; margin: 0; }
 .es-platz.ki-test { padding-left: 0; }
 :root.dunkel .ki1 select.sel { background-color: var(--card); }
 :root.dunkel .kpriv { background: var(--side); }
+
+/* ---------- M6 in der App: Einrichtung, Einführung, Hilfe ---------- */
+.app-tour { position: fixed; inset: 0; z-index: 80; }
+.app-tour .tour-spot { transition: left .2s, top .2s, width .2s, height .2s; }
+.tour-dunkel { position: absolute; inset: 0; background: rgba(20,20,28,.55); }
+.tour-blase.oben .tour-pfeil { top: auto; bottom: -7px; }
+.tour-cp input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 12.5px; color: var(--text); outline: none; }
+.tour-cp-antwort { font-size: 12.5px; line-height: 1.5; background: #f7f4ff; border-radius: 9px; padding: 7px 10px; margin-bottom: 6px; max-height: 140px; overflow: auto; white-space: pre-wrap; }
+.tour-cp-antwort.fehler { background: #fff1f0; color: #b42318; }
+.tour-fehlt { font-size: 12px; color: #9a5b00; background: #fff7e6; border-radius: 8px; padding: 6px 9px; }
+.app-tour-chip { position: fixed; z-index: 80; }
+.app-tour-chip .btn { white-space: nowrap; }
+.cp-msg.cp-denkt { color: var(--muted); font-style: italic; }
+.cp-msg.fehler { background: #fff1f0; color: #b42318; }
+.cp-feld { border: 0; outline: none; font: inherit; min-width: 0; }
+.ew-input { display: flex; align-items: center; gap: 8px; }
+.ew-input input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; color: var(--text); outline: none; }
+button.ew-ordner, button.kk-anb, button.ew-erkl { width: 100%; text-align: left; font: inherit; color: inherit; }
+.ew-not .es-zugang { margin: 0; }
+img.ew-logo { display: block; }
+.hi-t { cursor: pointer; width: 100%; text-align: left; font: inherit; color: inherit; }
+.hi-suche input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; color: var(--text); outline: none; }
+.hi-thema p mark, .hi-t mark { background: #fff3b0; color: inherit; border-radius: 3px; }
+.hi-bild img { display: block; width: 100%; height: auto; }
+.hi-leer { color: var(--muted); font-size: 13px; padding: 10px 4px; }
+:root.dunkel .tour-blase, :root.dunkel .tour-pfeil { background: var(--card); }
+:root.dunkel .tour-cp, :root.dunkel .tour-cp-antwort { background: var(--side); border-color: var(--line); }

@@ -32,11 +32,13 @@ import { DatenschutzSeite } from './einst/Datenschutz';
 import { SpeicherortSeite, ortGleich } from './einst/Speicherort';
 import { OutlookSeite, useMsKonto } from './einst/Outlook';
 import { KiKontoSeite } from './einst/KiKonto';
+import { HilfeSeite } from './einst/Hilfe';
+import type { TourStand } from '../../../shared';
 import { useAblage } from '../mitarbeit/mitarbeit';
 import type { AblageOrt } from '../../../shared/api';
 import { Avatar } from '../komponenten/ui';
 
-export type EinstSeite = 'Allgemein' | 'KI-Konto' | 'Outlook' | 'Speicherort' | 'Schnellstart' | 'Vorlagen' | 'Datenschutz';
+export type EinstSeite = 'Allgemein' | 'KI-Konto' | 'Outlook' | 'Speicherort' | 'Schnellstart' | 'Vorlagen' | 'Datenschutz' | 'Hilfe';
 
 const NAV: [string, string, EinstSeite | null][] = [
   ['sliders', 'Allgemein', 'Allgemein'],
@@ -46,6 +48,7 @@ const NAV: [string, string, EinstSeite | null][] = [
   ['ext', 'Schnellstart', 'Schnellstart'],
   ['tpl', 'Vorlagen', 'Vorlagen'],
   ['lock', 'Datenschutz', 'Datenschutz'],
+  ['help', 'Hilfe', 'Hilfe'],
 ];
 
 export const KUERZEL: [string, string][] = [
@@ -128,7 +131,18 @@ export function EinstellungenDialog({
   ladeUebersichten,
   onProtokoll,
   onVorWechsel,
+  hilfe,
 }: {
+  /** Einstellungen → Hilfe (M6). */
+  hilfe?: {
+    tour: TourStand;
+    thema?: string;
+    kundennamen: string[];
+    onEinfuehrung: (vonVorn: boolean) => void;
+    onZeigen: (schrittId: string) => void;
+    onEinrichtung: () => void;
+    onCopilotVerbunden: () => void;
+  };
   /** Vor dem Wechsel des Speicherorts: offene Änderungen sofort schreiben. */
   onVorWechsel?: () => Promise<void>;
   start: EinstSeite;
@@ -163,6 +177,7 @@ export function EinstellungenDialog({
   /** Schnellstart/Datenschutz: erst mit „Speichern“. */
   const entwurfSetzen = (teil: Partial<Einstellungen>) => setEntwurf((e) => ({ ...e, einstellungen: { ...e.einstellungen, ...teil } }));
   const [teamName, setTeamName] = useState('');
+  const [kopiert, setKopiert] = useState(false);
   const speichernFuss = (extra?: React.ReactNode, info = 'Änderungen gelten nach „Speichern“.', ok = true) => (
     <>
       <span className="kk-fuss">
@@ -342,6 +357,42 @@ export function EinstellungenDialog({
       'Höchstens 8 Links, damit die Startseite übersichtlich bleibt.',
       links.every((l) => l.name.trim() && zielGueltig(l.ziel)),
     );
+  } else if (seite === 'Hilfe' && hilfe) {
+    titel = null;
+    inhalt = (
+      <HilfeSeite
+        tour={hilfe.tour}
+        konto={msKonto}
+        setKonto={setMsKonto}
+        onEinfuehrung={hilfe.onEinfuehrung}
+        onZeigen={hilfe.onZeigen}
+        onEinrichtung={hilfe.onEinrichtung}
+        onCopilotVerbunden={hilfe.onCopilotVerbunden}
+        {...(hilfe.thema ? { startThema: hilfe.thema } : {})}
+      />
+    );
+    fuss = (
+      <>
+        <button
+          type="button"
+          className="btn"
+          onClick={async () => {
+            await window.api.diagnoseKopieren(hilfe.kundennamen);
+            setKopiert(true);
+            setTimeout(() => setKopiert(false), 2500);
+          }}
+        >
+          <Sym n={kopiert ? 'check' : 'copy'} /> {kopiert ? 'Kopiert' : 'Diagnose kopieren'}
+        </button>
+        <span className="kk-fuss">
+          <Sym n="info" /> Für den Support: Version, Anmeldung, Ordner, letzte Fehler – ohne Kundendaten.
+        </span>
+        <span className="spacer" />
+        <button type="button" className="btn primary" onClick={onSchliessen}>
+          Fertig
+        </button>
+      </>
+    );
   } else if (seite === 'Datenschutz') {
     titel = (
       <div className="kk-titel">
@@ -470,7 +521,7 @@ export function EinstellungenDialog({
 
   return (
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onSchliessen()}>
-      <div className="sheet kk1 es1" role="dialog" aria-label="Einstellungen" onKeyDown={(e) => e.key === 'Escape' && onSchliessen()}>
+      <div className={`sheet kk1 es1 ${seite === 'Hilfe' ? 'hi1' : ''}`} role="dialog" aria-label="Einstellungen" onKeyDown={(e) => e.key === 'Escape' && onSchliessen()}>
         <header>
           <h2>Einstellungen</h2>
           <p>Was nur für Sie gilt und was für die ganze Agentur, steht neben jedem Titel.</p>
@@ -482,7 +533,7 @@ export function EinstellungenDialog({
                 type="button"
                 key={n}
                 className={`kk-nav-i knopf-rein ${seite === n ? 'on' : ''}`}
-                disabled={!ziel}
+                disabled={!ziel || (ziel === 'Hilfe' && !hilfe)}
                 title={ziel ? undefined : 'folgt mit Meilenstein 5b (Konto nötig)'}
                 onClick={() => ziel && setSeite(ziel)}
               >
