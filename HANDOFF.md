@@ -681,3 +681,8 @@ Konkret unübersichtlich:
 
 **Prompt für den nächsten Chat:**
 > Lies HANDOFF.md auf dem Branch claude/funny-ptolemy-gyi46v und arbeite nach CLAUDE.md und dem Übergabeprotokoll Sitzung 30. Übernimm zuerst den Stand dieses Branches in deinen Arbeitsbranch und prüfe mit `npm install && npm test && npm run typecheck`, dass alles grün ist. Frag mich per Auswahl-Rückfrage, ob das Secret `UPDATES_TOKEN` jetzt unter Actions → Repository secrets liegt. Wenn ja: veröffentliche Version 0.2.0 per `[veroeffentlichen]` in der Commit-Nachricht, prüfe den Lauf „Auslieferung“ und behebe Fehler. Danach frag mich nach den Ergebnissen der echten Tests (Update 0.1.0 → 0.2.0, Outlook senden, KI-Import über Copilot, zwei PCs im selben SharePoint-Ordner) und behebe gemeldete Fehler. Halte den Fortschritt laufend in HANDOFF.md fest und erstelle am Ende ein Übergabeprotokoll mit dem Prompt für den nächsten Chat.
+
+## Sitzung 30 – Nachtrag (04.12.2026)
+
+- Update-Repo `vertragsuebersicht-updates` gab es noch nicht → vom Nutzer neu angelegt (Public, mit README). Neues Fine-grained Token (nur dieses Repo, *Contents: Read and write*) als Repository-Secret `UPDATES_TOKEN` hinterlegt (Screenshot geprüft).
+- Veröffentlichung 0.2.0 per `[veroeffentlichen]` erneut angestoßen.
