@@ -722,13 +722,13 @@ Konkret unübersichtlich:
   - Veröffentlichung repariert (Tag vorab, Release als Entwurf, unvollständiges Release entfernen, dann freigeben). **0.2.0 ist vollständig veröffentlicht** (Lauf 47423321546): https://github.com/tjarksperling-ctrl/vertragsuebersicht-updates/releases/tag/v0.2.0
   - **Test-Installer 0.1.0** neu gebaut: Lauf 47423900960, Download (am PC bei GitHub angemeldet): https://github.com/tjarksperling-ctrl/Real-Vertrags-bersicht-/actions/runs/47423900960/artifacts/15889842111 (bis 03.01.2027). Testanleitung siehe Fortschritt oben.
   - Dem Nutzer erklärt: Zweck des Update-Tests, restliche Schritte bis zur Einführung, was die Microsoft-IDs sind, Copilot-Lizenzpflicht.
-  - **Plan M6 Einrichtungs- und Hilfe-Assistent** (`PLAN.md` 7.6) vom Nutzer bestätigt mit „weiter mit Mockups im nächsten Chat“.
+  - **Plan M6 Einrichtungs- und Hilfe-Assistent** (`PLAN.md` 7.6) vom Nutzer bestätigt mit „weiter mit Mockups im nächsten Chat“. **Nachtrag:** Wer eine Copilot-Lizenz hat, soll die Einrichtung von Anfang an mit Copilot-Hilfe machen können → Lizenzprüfung direkt nach der Microsoft-Anmeldung, danach Copilot-Bereich neben jedem Schritt.
 - **Offen beim Nutzer:** Update-Test 0.1.0 → 0.2.0 auf seinem Windows-PC (Ergebnis noch nicht gemeldet). In der Agentur: Microsoft-IDs (Anwendungs-ID, Verzeichnis-ID) heraussuchen und im Chat schicken, SharePoint-Ordner, zwei PCs, Copilot-Lizenzen.
 - **Als Nächstes (Phase 3 für M6): Mockups** als statisches HTML in `/mockups` im Stil von `mockups/style.css`, in `mockups/index.html` verlinken, Screenshots für den Nutzer (iPad) erzeugen:
   1. Einrichtung Schritt 1 Willkommen + Schritt 2 „Mit Microsoft anmelden“
-  2. Einrichtung „Ihre Daten“ (automatisch eingetragen, änderbar) mit aufgeklappter „Erklärung“ (Text + Bild) und Feld „Frage an Copilot“
-  3. Einrichtung „Gemeinsamer Ordner“ (gefundener Vorschlag / nicht gefunden mit bebilderter Anleitung)
-  4. Einrichtung „KI (optional)“: Lizenz gefunden / keine Lizenz (Hinweis mit Bild, „Später“)
+  2. Einrichtung „Copilot“ direkt nach der Anmeldung: Lizenz gefunden → „Mit Copilot-Hilfe einrichten“ (empfohlen) / „Ohne KI einrichten“; keine Lizenz → Hinweis mit Bild, weiter ohne KI
+  3. Einrichtung „Ihre Daten“ (automatisch eingetragen, änderbar) **mit Copilot-Bereich daneben** (Erklärung, Fragen, Vorschläge) und Variante ohne KI mit aufgeklappter „Erklärung“ (Text + Bild)
+  4. Einrichtung „Gemeinsamer Ordner“ (gefundener Vorschlag / nicht gefunden mit bebilderter Anleitung), mit Copilot-Bereich
   5. Einrichtung „Fertig“ (Einführung starten / Später)
   6. Einführung mit Hervorhebung in der App (abgedunkelt, Sprechblase, Zurück/Weiter/Überspringen/Pausieren/Beenden, Fortschritt)
   7. Einstellungen → „Hilfe“: Themenliste mit Suche, Thema mit Screenshot + „In der App zeigen“, Copilot-Fragefeld mit Antwort / Karte „Mit Copilot verbinden“
