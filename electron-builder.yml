@@ -27,7 +27,7 @@ publish:
   provider: github
   owner: tjarksperling-ctrl
   repo: vertragsuebersicht-updates
-  releaseType: release
+  releaseType: draft
 win:
   icon: build/icon.ico
   target:

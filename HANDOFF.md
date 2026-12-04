@@ -701,3 +701,9 @@ Konkret unübersichtlich:
 
 **Prompt für den nächsten Chat:**
 > Lies HANDOFF.md auf dem Branch claude/funny-ptolemy-gyi46v und arbeite nach CLAUDE.md und dem Übergabeprotokoll Sitzung 30 (Ende). Übernimm zuerst den Stand dieses Branches in deinen Arbeitsbranch und prüfe mit `npm install && npm test && npm run typecheck`, dass alles grün ist. Prüfe dann den GitHub-Actions-Lauf 47422244041 („Auslieferung“, Veröffentlichung 0.2.0) und ob im Repo tjarksperling-ctrl/vertragsuebersicht-updates das Release v0.2.0 mit Setup und latest.yml liegt; behebe Fehler und veröffentliche bei Bedarf erneut per `[veroeffentlichen]`. Gib mir danach eine sehr einfache Schritt-für-Schritt-Testanleitung mit direkten Links (ich lese GitHub auf dem iPad, getestet wird auf einem Windows-PC): Version 0.1.0 installieren → Update auf 0.2.0. Danach frag mich per Auswahl-Rückfrage nach dem Testergebnis und ob ich mit den Microsoft-Tests (Outlook, KI-Import, zwei PCs im SharePoint-Ordner) oder mit den drei gesperrten Funktionen (Outlook-Erinnerung bei Aufgaben, „Mit Unterlagen starten“ in Kundenakte und bei Neuer Kunde) weitermachen möchte. Halte den Fortschritt laufend in HANDOFF.md fest und erstelle am Ende ein Übergabeprotokoll mit dem Prompt für den nächsten Chat.
+
+## Sitzung 31 – Fortschritt (04.12.2026)
+
+- **Branch:** `claude/funny-ptolemy-gyi46v` weitergeführt. `npm test` 178/178, `npm run typecheck` grün.
+- **Lauf 47422244041 fehlgeschlagen:** Secret kam an, aber GitHub lehnte das Release ab: „Published releases must have a valid tag“ (Tag `v0.2.0` gab es im Update-Repo nicht).
+- **Behoben:** Workflow legt beim Veröffentlichen zuerst den Tag im Update-Repo an, electron-builder lädt das Release als Entwurf hoch (`releaseType: draft`), danach wird es per `gh release edit --draft=false --latest` freigegeben. Veröffentlichung 0.2.0 erneut per `[veroeffentlichen]` angestoßen.

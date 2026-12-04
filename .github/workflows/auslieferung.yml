@@ -41,6 +41,21 @@ jobs:
       - run: npm test
       - run: npm run typecheck
       - run: npx electron-vite build
+      - name: Tag im Update-Repo anlegen (nur beim Veröffentlichen)
+        if: startsWith(github.ref, 'refs/tags/v') || contains(github.event.head_commit.message, '[veroeffentlichen]')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "::error::Secret UPDATES_TOKEN fehlt – Veröffentlichen nicht möglich"; exit 1; fi
+          repo=tjarksperling-ctrl/vertragsuebersicht-updates
+          tag="v$(node -p "require('./package.json').version")"
+          # GitHub nimmt veröffentlichte Releases nur mit vorhandenem Tag an → Tag vorab auf den Stand des Update-Repos setzen
+          if gh api "repos/$repo/git/ref/tags/$tag" >/dev/null 2>&1; then echo "Tag $tag gibt es schon"; else
+            sha=$(gh api "repos/$repo/commits/HEAD" --jq .sha)
+            gh api "repos/$repo/git/refs" -f ref="refs/tags/$tag" -f sha="$sha" >/dev/null
+            echo "Tag $tag angelegt ($sha)"
+          fi
       - name: Installer bauen (und bei Tag veröffentlichen)
         shell: bash
         env:
@@ -72,6 +87,12 @@ jobs:
             veroeffentlichen=always
           fi
           npx electron-builder ${{ matrix.ziel }} $extra --publish $veroeffentlichen
+          # Release wird als Entwurf hochgeladen (electron-builder.yml) und erst mit allen Dateien freigegeben
+          if [ "$veroeffentlichen" = "always" ]; then
+            tag="v$(node -p "require('./package.json').version")"
+            gh release edit "$tag" -R tjarksperling-ctrl/vertragsuebersicht-updates --draft=false --latest
+            echo "Release $tag veröffentlicht"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: installer-${{ runner.os }}
