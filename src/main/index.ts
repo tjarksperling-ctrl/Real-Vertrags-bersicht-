@@ -8,7 +8,9 @@ import { basename, extname, isAbsolute, join } from 'node:path';
 import { userInfo } from 'node:os';
 import type { AppBefehl, AppInfo, DateiAuftrag, DateiInfo, DruckDaten, PdfAuftrag, PdfErgebnis, ProtokollEintrag } from '../shared/api';
 import { updatesEinrichten } from './update';
-import { ablageEinrichten, aktuelleAblage, gespeichertMelden } from './ablage-ipc';
+import { ablageEinrichten, aktuelleAblage, gespeichertMelden, stand as ablageStand } from './ablage-ipc';
+import { hilfeEinrichten } from './hilfe-ipc';
+import { profilLesen } from './profil';
 import { microsoftEinrichten } from './microsoft-ipc';
 import { istVerschluesselt, vtueInhalt, vtueLesen, vtueSchreiben, VtueFehler } from './vtue';
 import { randomUUID } from 'node:crypto';
@@ -303,7 +305,8 @@ function anzeigename(konto: string): string {
   return gross(konto || 'Ich');
 }
 
-const benutzerName = () => process.env['VTUE_BENUTZER'] || anzeigename(userInfo().username);
+/** Kurzname: Umgebung (Tests) → Profil aus der Einrichtung → Windows-/macOS-Benutzer. */
+const benutzerName = () => process.env['VTUE_BENUTZER'] || profilLesen().kurzname || anzeigename(userInfo().username);
 
 // ---------------------------------------------------------------- IPC
 
@@ -315,6 +318,7 @@ function ipcEinrichten(): void {
       version: app.getVersion(),
       benutzer: benutzerName(),
       demo: process.env['VTUE_DEMO'] === '1',
+      einrichtungAuto: process.env['VTUE_DEMO'] === '1' ? process.env['VTUE_EINRICHTUNG'] === '1' : process.env['VTUE_EINRICHTUNG'] !== '0',
       ...(process.env['VTUE_PDF_ZIEL'] ? { pdfZiel: process.env['VTUE_PDF_ZIEL'] } : {}),
     }),
   );
@@ -450,6 +454,7 @@ app.whenReady().then(async () => {
   await ablageEinrichten(datenOrdner(), benutzerName());
   ipcEinrichten();
   microsoftEinrichten();
+  hilfeEinrichten(ablageStand);
   updatesEinrichten();
   const start = [...dateienAusArgs(process.argv), ...fruehe];
   // Doppelklick auf eine Datei bei geschlossener App: nur das Datei-Fenster (Bild 10), sonst die App

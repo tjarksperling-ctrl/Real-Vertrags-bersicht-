@@ -785,3 +785,45 @@ Konkret unübersichtlich:
    - Fragen so vorbereiten, dass sie morgen per Auswahl-Rückfrage (max. 4 je Runde) schnell durchgehen.
    - Als Erstes morgen nach dem Ergebnis des Update-Tests 0.1.0 → 0.2.0 fragen.
    - Übergabeprotokoll mit Prompt für den nächsten Chat.
+
+## Sitzung 32 – Fortschritt (Nacht 04./05.12.2026, unterbrochen bei ~50 % Kontext auf Wunsch des Nutzers)
+
+- **Branch:** `claude/funny-ptolemy-gyi46v` weitergeführt. Stand: `npm test` 211/211, `npm run typecheck` und `npm run build` grün.
+- **Aufgabe 1 Mockups M6 – erledigt.** 15 Seiten im Generator (`mockups/werkzeug/generieren.py`, Abschnitt „M6“), in `mockups/index.html` verlinkt, CSS-Abschnitt „M6“ in `mockups/style.css` (+ Kopie `src/renderer/src/stil/mockup.css`). Bilder `mockups/bilder/m6-*.png`:
+  `einrichtung-willkommen`, `-anmelden`, `-anmelden-ids` (Notlösung), `-copilot`, `-copilot-ohne`, `-daten`, `-daten-ohne-ki`, `-ordner`, `-ordner-fehlt`, `-fertig`, `einfuehrung`, `einfuehrung-pausiert`, `hilfe`, `hilfe-suche`, `hilfe-ohne-copilot`.
+  Hinweis: Die Abdunklung der Einführung ist im Bild da (Pixel geprüft), wirkt in manchen Bildbetrachtern aber hell.
+- **Aufgabe 2/3 M6 – teilweise:**
+  - ✅ Reine Logik mit Tests in `src/shared/hilfe/`: `themen.ts` (16 Hilfethemen, Gruppen, Bildnamen `hilfe/<id>.jpg`), `einfuehrung.ts` (12 Schritte, Ziele per `data-tour`, Zustand Starten/Weiter/Zurück/Überspringen/Pausieren/Beenden/einzeln), `suche.ts` (unscharf, Modus „alle“/„einige“, Markieren), `einrichtung.ts` (Schritte, Erklärungstexte, Kurzname, Daten aus Microsoft, Copilot-Lizenz aus `/me/licenseDetails`, Ordner-Ranking, OneDrive-Erkennung), `copilot.ts` (Auftrag nur aus Hilfetexten + bereinigter Frage, Demo-Antwort), `diagnose.ts` (Text ohne Kundendaten, Ringpuffer).
+  - ✅ **Feste Microsoft-IDs:** `src/shared/microsoft/agentur.ts` (`AGENTUR_CLIENT_ID`/`AGENTUR_TENANT_ID`, noch leer). `zugangLesen` nutzt sie vor Ordner/Profil. Leer → Notlösung Eingabe.
+  - ✅ Kalender-Logik `src/shared/microsoft/kalender.ts` (Termin 9:00–9:15 am Fälligkeitstag, `terminAktion`), Feld `Aufgabe.outlookTerminId`.
+  - ✅ Hauptprozess: `src/main/profil.ts` (Kurzname etc. in `profil.json`, Kurzname ersetzt OS-Namen), `src/main/diagnose.ts` (Fehlerpuffer), `src/main/hilfe-ipc.ts` (IPC `ms:lizenz`, `einrichtung:daten`, `profil:*`, `hilfe:frage`, `diagnose:kopieren`, `kalender:*`), `ablage-ipc.ts` (`ablage:suchen` = Ordnersuche, `ichUmbenennen`), `microsoft.ts` (Scopes Kalender, Lizenzprüfung, Einrichtungsdaten, Termine; Demo `VTUE_MS_DEMO_COPILOT=0` = ohne Lizenz, `VTUE_MS_DEMO_ZUGANG=0` = Zugang fehlt), `copilot.ts` (`hilfeFragen`). Preload + `src/shared/api.ts` erweitert. `AppInfo.einrichtungAuto` (Demo nur mit `VTUE_EINRICHTUNG=1`, sonst `VTUE_EINRICHTUNG=0` schaltet aus).
+  - ✅ Einstellungen: `einrichtung` (fertig, mitCopilot) und `tour` (TourStand) in `Einstellungen`, Laden robust (`tourLesen`).
+  - ✅ `data-tour`-Ziele gesetzt: `neuer-kunde`, `speicherstatus` (Seitenleiste), `akte-uebersichten` (Kundenakte), `ansicht`, `bereichsleiste`, `sync`, `aufgaben`, `pdf`, `vorteile` (Editor), `desktop` (App). Ohne Attribut: `erste-ug` → `.bereich .ug.v1`, `griff` → `.ug.v1 .ug-kopf .grip`.
+  - ✅ Renderer begonnen: `src/renderer/src/einrichtung/Bilder.tsx` (schematische Bilder), `CopilotBereich.tsx` (Gespräch), `logo.svg`, Symbole `help/play/pause/send/back`.
+  - ⏳ **Offen:** `einrichtung/Einrichtung.tsx` (Assistent), `einfuehrung/Einfuehrung.tsx` (Hervorhebung + Chip „pausiert“), `dialoge/einst/Hilfe.tsx` (Seite „Hilfe“ mit Suche, Bild, „In der App zeigen“, Copilot/„Mit Copilot verbinden“, „Diagnose kopieren“, „Einrichtung erneut starten“), Einbau in `App.tsx`/`Einstellungen.tsx` (NAV „Hilfe“), CSS-Ergänzungen in `app.css` (`.cp-denkt`, `.cp-msg.fehler`, Formularfelder), Hilfe-Screenshots nach `src/renderer/public/hilfe/*.jpg` (Schritt `hilfe` in `werkzeug/screenshots.mjs`, JPEG Qualität ~70), App-Screenshots `app-m6-*`.
+- **Aufgaben 4–8 noch offen** (siehe Auftrag oben).
+
+### Vorläufige Entscheidungen (Sitzung 32, leicht änderbar)
+1. **Einrichtung mit 6 Schritten** (Willkommen, Anmelden, Copilot, Ihre Daten, Gemeinsamer Ordner, Fertig). Der Schritt „Standards“ aus PLAN 7.6 entfällt (Standards passen ohne Änderung) – spart Zeit für das 10-Minuten-Ziel.
+2. **Ohne Anmeldung** wird der Schritt „Copilot“ übersprungen; Einrichtung geht auch ganz ohne Microsoft.
+3. **Erklärungsbilder sind schematische Zeichnungen** (Browser-Anmeldung, SharePoint „Synchronisieren“, Explorer, Lizenzvergleich) statt echter Microsoft-Screenshots; später durch echte Bilder aus der Agentur ersetzbar.
+4. **Kurzname** („Tjark S.“) aus „Ihre Daten“ ersetzt den Windows-Benutzernamen in der App und im gemeinsamen Ordner; gespeichert in `profil.json` je PC.
+5. **Speicherort-Wechsel aus der Einrichtung erst bei „Fertig“** (der Wechsel lädt die Oberfläche neu).
+6. **Einführung: 12 Schritte**, Outlook ist mit PDF zu einem Schritt zusammengefasst. Fehlen Kunden, legt die Einführung einen Beispielkunden an (bleibt bestehen, löschbar).
+7. **Kalender-Erinnerung:** Termin am Fälligkeitstag 9:00–9:15, Erinnerung zur Startzeit, „frei“, Kategorie „Vertragsübersicht“; erledigt/gelöscht/Häkchen aus → Termin wird gelöscht; Text/Datum geändert → Termin angepasst. Neues Recht `Calendars.ReadWrite` (Administrator-Zustimmung nötig).
+8. **Copilot-Lizenz** gilt als vorhanden bei SKU „Microsoft_365_Copilot“ o. ä. oder aktivem Dienstplan „M365_COPILOT…“; Copilot Studio/Chat zählen nicht. In der Agentur mit echtem Konto prüfen.
+9. **Diagnose kopieren: ja**, in Einstellungen → Hilfe unten. Inhalt: Version, System, Zugang (eingebaut/eingetragen), Anmeldung (E-Mail gekürzt), Copilot-Lizenz, Speicherort (Pfad ohne Benutzername), Update-Status, letzte 10 Fehler (bereinigt um Kundennamen, E-Mails, Dateinamen, Beträge). Fehler nur im Speicher.
+10. **Copilot-Fragen** werden vor dem Senden um E-Mail-Adressen, IBAN, Telefonnummern und Beträge bereinigt und auf 400 Zeichen gekürzt.
+11. **Einrichtung im Demo-Modus** erscheint nur mit `VTUE_EINRICHTUNG=1` (sonst würden die bisherigen Screenshots verdeckt). Bestehende Installationen sehen den Assistenten nach dem Update einmal (Später einrichten möglich).
+
+## Übergabeprotokoll Sitzung 32 (Teil 1, 05.12.2026 nachts)
+
+- **Branch:** `claude/funny-ptolemy-gyi46v`, alles committet und gepusht. Tests 211/211, Typprüfung und Build grün. Version noch 0.2.0.
+- **Erledigt:** Aufgabe 1 (Mockups), Logik + Hauptprozess für Aufgabe 2/3, siehe „Sitzung 32 – Fortschritt“.
+- **Weiter in dieser Reihenfolge (Nacht-Regeln gelten weiter: keine Rückfragen, Annahmen als „Vorläufige Entscheidung 12 ff.“):**
+  1. Aufgabe 2 fertig: Einrichtung.tsx, Einfuehrung.tsx, Hilfe.tsx, Einbau App/Einstellungen („Einrichtung erneut starten“, „Einführung fortsetzen/neu starten“), Hilfe-Bilder automatisch, Screenshots `app-m6-*` (mit/ohne Copilot: `VTUE_MS_DEMO=1`, `VTUE_MS_DEMO_COPILOT=0`, Ordnersuche mit `VTUE_HOME`).
+  2. Aufgabe 4: drei gesperrte Funktionen (Aufgaben-Kalender über `terminAktion` + `window.api.terminSetzen/terminLoeschen` an allen Stellen, die Aufgaben ändern; Kundenakte „Mit Unterlagen starten“ und Neuer Kunde „Mit Unterlagen“ → Übersicht anlegen + KI-Import öffnen; ohne Lizenz verständlicher Hinweis).
+  3. Aufgaben 5–8 laut Auftrag (ANLEITUNG-AGENTUR.md + PDF, TESTS-AGENTUR.md, Workflow Node 24, Version 0.3.0 + `[bauen]`, Selbstprüfung, Freigabeliste, Übergabe).
+
+**Prompt für den nächsten Chat:**
+> Lies HANDOFF.md auf dem Branch claude/funny-ptolemy-gyi46v und arbeite nach CLAUDE.md, dem Abschnitt „Auftrag für die Nacht – Sitzung 32“ und dem „Übergabeprotokoll Sitzung 32 (Teil 1)“. Übernimm zuerst den Stand dieses Branches und prüfe mit `npm install && npm test && npm run typecheck && npm run build`, dass alles grün ist. Mach dann nahtlos weiter mit den offenen Punkten (Rest von Aufgabe 2, dann 4–8) nach den Nacht-Regeln: keine Rückfragen, Annahmen als „Vorläufige Entscheidung“ (ab Nr. 12) in HANDOFF.md, Tests für neue Logik, Tests/Typprüfung/Build grün, Screenshots für neue Abläufe, Selbstprüfung des Diffs, regelmäßig committen und pushen, nichts veröffentlichen (Installer nur per `[bauen]`). Bei etwa 50 % Kontext: Übergabeprotokoll schreiben und in einem neuen Chat weitermachen. Am Ende: STOPP mit kurzer Freigabeliste und Übergabeprotokoll. Morgen fragst du mich zuerst nach dem Ergebnis des Update-Tests 0.1.0 → 0.2.0 und gehst dann die Freigabeliste per Auswahl-Rückfragen (max. 4 je Runde) mit mir durch.

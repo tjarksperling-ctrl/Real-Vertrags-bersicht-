@@ -65,6 +65,15 @@ const api: Api = {
   kiAuswerten: (d) => ipcRenderer.invoke('ki:auswerten', d),
   kiTesten: () => ipcRenderer.invoke('ki:testen'),
   kiDateienWaehlen: () => ipcRenderer.invoke('ki:dateienWaehlen'),
+  copilotLizenz: () => ipcRenderer.invoke('ms:lizenz'),
+  einrichtungDaten: () => ipcRenderer.invoke('einrichtung:daten'),
+  profil: () => ipcRenderer.invoke('profil:lesen'),
+  profilSetzen: (p) => ipcRenderer.invoke('profil:setzen', p),
+  ordnerSuchen: () => ipcRenderer.invoke('ablage:suchen'),
+  hilfeFragen: (f) => ipcRenderer.invoke('hilfe:frage', f),
+  diagnoseKopieren: (k) => ipcRenderer.invoke('diagnose:kopieren', k),
+  terminSetzen: (t) => ipcRenderer.invoke('kalender:setzen', t),
+  terminLoeschen: (id) => ipcRenderer.invoke('kalender:loeschen', id),
 };
 
 contextBridge.exposeInMainWorld('api', api);

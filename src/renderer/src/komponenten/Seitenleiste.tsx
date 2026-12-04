@@ -67,7 +67,7 @@ export const Seitenleiste = forwardRef<HTMLInputElement, SeitenleisteProps>(func
           />
           <kbd>{STRG} K</kbd>
         </label>
-        <button type="button" className="btn primary" style={{ justifyContent: 'center' }} onClick={p.onNeuerKunde}>
+        <button type="button" className="btn primary" data-tour="neuer-kunde" style={{ justifyContent: 'center' }} onClick={p.onNeuerKunde}>
           <Sym n="plus" /> Neuer Kunde
         </button>
       </div>
@@ -95,7 +95,7 @@ export const Seitenleiste = forwardRef<HTMLInputElement, SeitenleisteProps>(func
         {kunden.map(eintrag)}
         {kunden.length === 0 && <li className="leer">{q ? 'Kein Kunde gefunden' : pinKunden.length ? 'Alle Kunden sind angepinnt' : 'Noch keine Kunden'}</li>}
       </ul>
-      <div className="bottom">
+      <div className="bottom" data-tour="speicherstatus">
         {update && zeigeHinweis(update.zustand) && update.zustand.art === 'bereit' && (
           <div className="update-hinweis" role="status">
             <Sym n="download" />

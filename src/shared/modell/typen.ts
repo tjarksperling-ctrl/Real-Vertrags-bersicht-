@@ -238,4 +238,8 @@ export interface Einstellungen {
   dateiPasswortStandard: boolean;
   /** Outlook (Bild 8 „Outlook“, M5b). */
   outlook: import('../microsoft/mail').OutlookEinstellungen;
+  /** Einrichtungs-Assistent (M6). */
+  einrichtung: import('../hilfe/einrichtung').EinrichtungStand;
+  /** Fortschritt der Einführung (M6). */
+  tour: import('../hilfe/einfuehrung').TourStand;
 }

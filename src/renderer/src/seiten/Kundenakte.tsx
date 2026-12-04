@@ -190,7 +190,7 @@ export function Kundenakte(p: KundenakteProps) {
               Vertragsübersichten<span className="spacer"></span>
               <span className="hdr-note">Beitrag pro Monat</span>
             </div>
-            <div className="panel">
+            <div className="panel" data-tour="akte-uebersichten">
               {sichtbar.map((u, i) => {
                 const d = u.gesamtNeu - u.gesamtAktuell;
                 const nAuf = (u.aufgaben ?? []).filter((a) => !a.erledigt).length;

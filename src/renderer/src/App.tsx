@@ -362,6 +362,7 @@ function Oberflaeche({ speicher, info, gespeichert, setGespeichert }: { speicher
             <button
               type="button"
               className="btn"
+              data-tour="desktop"
               title="Speichert diesen Stand als Datei auf dem Desktop. Doppelklick auf die Datei öffnet ihn in der App."
               onClick={() => setDialog({ art: 'desktop' })}
             >

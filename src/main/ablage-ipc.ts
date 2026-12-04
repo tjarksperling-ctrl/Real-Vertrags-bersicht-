@@ -4,9 +4,10 @@
  */
 import { app, BrowserWindow, dialog, ipcMain, net, shell } from 'electron';
 import { randomUUID } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { AblageStand, AnwesenheitMeldung, OrdnerInfo } from '../shared/api';
+import type { AblageStand, AnwesenheitMeldung, OrdnerInfo, OrdnerVorschlag } from '../shared/api';
+import { oneDriveArt, ordnerSortieren } from '../shared/hilfe/einrichtung';
 import { Ablage, personId, sicherSchreiben, umziehen, type AblageOrt, type Person, type PersonStand } from './ablage';
 
 const ABGLEICH_MS = 2000;
@@ -51,11 +52,62 @@ export function aktuelleAblage(): Ablage {
   return ablage;
 }
 
+/** Neuer Kurzname (Einrichtung → Ihre Daten): gilt sofort, auch für die Anwesenheit im gemeinsamen Ordner. */
+export async function ichUmbenennen(name: string): Promise<void> {
+  const n = name.trim();
+  if (!n || n === ablage.ich.name) return;
+  ablage = new Ablage(datenOrdner, ablage.ort, { id: ablage.ich.id, name: n });
+  await sicherSchreiben(konfigPfad(), JSON.stringify({ ort: ablage.ort, ich: ablage.ich }, null, 2));
+  await herzschlag(true);
+  statusSenden();
+}
+
+const istOrdner = async (p: string) => (await stat(p).catch(() => null))?.isDirectory() ?? false;
+const unterordner = async (p: string) => {
+  const l = await readdir(p, { withFileTypes: true }).catch(() => []);
+  return l.filter((e) => e.isDirectory() && !e.name.startsWith('.')).map((e) => e.name);
+};
+
+/**
+ * Von OneDrive synchronisierte Ordner auf diesem PC (Einrichtung „Gemeinsamer Ordner“):
+ * „OneDrive – <Organisation>“ (eigener OneDrive) und „<Organisation>\<Website – Bibliothek>“ (SharePoint).
+ * VTUE_HOME: anderer Benutzerordner (Tests/Screenshots).
+ */
+export async function ordnerSuchen(): Promise<OrdnerVorschlag[]> {
+  const home = process.env['VTUE_HOME'] || app.getPath('home');
+  const namen = await unterordner(home);
+  const orgs = new Set<string>();
+  for (const n of namen) {
+    const m = /^onedrive\s*[-–]\s*(.+)$/i.exec(n);
+    if (m) orgs.add(m[1]!.trim());
+  }
+  const env = process.env['OneDriveCommercial'];
+  if (env) {
+    const m = /onedrive\s*[-–]\s*([^\\/]+)$/i.exec(env);
+    if (m) orgs.add(m[1]!.trim());
+  }
+  const l: OrdnerVorschlag[] = [];
+  for (const n of namen) {
+    const art = oneDriveArt(n, [...orgs]);
+    if (art === 'onedrive') l.push({ pfad: join(home, n), name: n.replace(/\s*-\s*/, ' – '), art });
+    else if (art === 'sharepoint') for (const u of await unterordner(join(home, n))) l.push({ pfad: join(home, n, u), name: `${n} – ${u.replace(/\s+-\s+Dokumente$/i, '')}`, art });
+  }
+  const mitInfo = await Promise.all(
+    l.slice(0, 30).map(async (k) => {
+      if (!(await istOrdner(k.pfad))) return k;
+      const a = new Ablage(datenOrdner, { art: k.art, ordner: k.pfad }, ablage.ich);
+      const [nm, pers] = await Promise.all([a.namen().catch((): string[] => []), a.personen().catch(() => [])]);
+      return { ...k, vorhanden: nm.includes('bestand'), personen: pers.length };
+    }),
+  );
+  return ordnerSortieren(mitInfo);
+}
+
 const alle = (kanal: string, ...daten: unknown[]) => {
   for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.webContents.send(kanal, ...daten);
 };
 
-function stand(): AblageStand {
+export function stand(): AblageStand {
   return { ort: ablage.ort, ich: ablage.ich, gemeinsam: ablage.gemeinsam, online, wartend, zuletzt, fehler, wurzel: ablage.gemeinsam ? ablage.wurzel : null };
 }
 const statusSenden = () => alle('ablage:status', stand());
@@ -145,6 +197,7 @@ export async function ablageEinrichten(ordner: string, benutzer: string): Promis
       }, 3000);
   });
   ipcMain.handle('ablage:personen', () => ablage.personen());
+  ipcMain.handle('ablage:suchen', () => ordnerSuchen());
   ipcMain.handle('ablage:ordnerWaehlen', async (e) => {
     const eltern = BrowserWindow.fromWebContents(e.sender);
     const o: Electron.OpenDialogOptions = {

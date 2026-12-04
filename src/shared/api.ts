@@ -12,6 +12,8 @@ export interface AppInfo {
   demo: boolean;
   /** Nur Tests/Screenshots: PDF ohne Speichern-Dialog hierhin schreiben. */
   pdfZiel?: string;
+  /** Einrichtungs-Assistent beim ersten Start zeigen (im Vorführmodus nur mit VTUE_EINRICHTUNG=1). */
+  einrichtungAuto: boolean;
 }
 
 export interface PdfAuftrag {
@@ -156,6 +158,10 @@ export interface MsZugang {
 export interface MsKonto {
   /** Zugang der Agentur eingetragen. */
   eingerichtet: boolean;
+  /** Zugang fest in die App eingebaut (M6) – keine Eingabe nötig. */
+  fest?: boolean;
+  /** Lizenz „Microsoft 365 Copilot“ (null/fehlt = noch nicht geprüft). */
+  copilot?: boolean | null;
   angemeldet: boolean;
   name?: string;
   mail?: string;
@@ -173,6 +179,34 @@ export interface KiErgebnis {
   /** Antwort der KI (Text mit JSON) – Prüfung mit `kiAntwortLesen`. */
   text?: string;
   fehler?: string;
+}
+
+// ---- M6 Einrichtung und Hilfe
+export interface ProfilDaten {
+  kurzname?: string;
+  name?: string;
+  mail?: string;
+  agentur?: string;
+}
+export interface OrdnerVorschlag {
+  pfad: string;
+  name: string;
+  art: 'sharepoint' | 'onedrive';
+  vorhanden?: boolean;
+  personen?: number;
+}
+export interface HilfeAntwort {
+  ok: boolean;
+  text?: string;
+  /** Hilfethemen, aus denen die Antwort stammt. */
+  themen?: string[];
+  fehler?: string;
+}
+export interface TerminAuftrag {
+  aufgabe: { text: string; faellig: string | null };
+  kunde?: string;
+  uebersicht?: string;
+  id?: string;
 }
 
 export interface Api {
@@ -241,4 +275,16 @@ export interface Api {
   kiAuswerten(d: KiDatei): Promise<KiErgebnis>;
   kiTesten(): Promise<{ ok: boolean; ms?: number; fehler?: string }>;
   kiDateienWaehlen(): Promise<KiDatei[]>;
+  // ---- M6 Einrichtung, Hilfe, Kalender
+  copilotLizenz(): Promise<{ lizenz: boolean | null; fehler?: string }>;
+  einrichtungDaten(): Promise<import('./hilfe/einrichtung').EinrichtungDaten | null>;
+  profil(): Promise<ProfilDaten>;
+  /** Speichert das Profil; ein neuer Kurzname gilt sofort (auch für das Team im gemeinsamen Ordner). */
+  profilSetzen(p: ProfilDaten): Promise<void>;
+  ordnerSuchen(): Promise<OrdnerVorschlag[]>;
+  hilfeFragen(f: import('./hilfe/copilot').CopilotFrage): Promise<HilfeAntwort>;
+  /** Diagnose-Text erzeugen und in die Zwischenablage kopieren. */
+  diagnoseKopieren(kundennamen: string[]): Promise<string>;
+  terminSetzen(t: TerminAuftrag): Promise<{ id?: string; fehler?: string }>;
+  terminLoeschen(id: string): Promise<void>;
 }

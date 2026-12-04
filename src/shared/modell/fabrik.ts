@@ -1,4 +1,6 @@
 /** Erzeugt neue, leere Elemente mit sinnvollen Standardwerten. */
+import { EINRICHTUNG_NEU } from '../hilfe/einrichtung';
+import { TOUR_NEU } from '../hilfe/einfuehrung';
 import { STANDARD_OUTLOOK } from '../microsoft/mail';
 import { neueId, jetzt } from './ids';
 import type { Aufgabe, Bereich, BereichTyp, Einstellungen, Fassung, Kunde, Untergruppe, Uebersicht, VertragJeTyp, Vorlage } from './typen';
@@ -87,4 +89,6 @@ export const STANDARD_EINSTELLUNGEN: Readonly<Einstellungen> = Object.freeze({
   kiHinweis: true,
   dateiPasswortStandard: true,
   outlook: STANDARD_OUTLOOK,
+  einrichtung: EINRICHTUNG_NEU,
+  tour: TOUR_NEU,
 });

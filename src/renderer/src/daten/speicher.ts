@@ -3,6 +3,7 @@
  * jede eigene Änderung kurz verzögert über `window.api` (Benutzerprofil oder gemeinsamer Ordner).
  * M5b: Änderungen anderer kommen über `aufFremdeAenderung` und werden mit Ursprung `FERN` eingespielt.
  */
+import { tourLesen } from '../../../shared/hilfe/einfuehrung';
 import * as Y from 'yjs';
 import {
   AGENTUR_VORLAGEN,
@@ -262,7 +263,13 @@ export async function gespeichertLaden(): Promise<Gespeichert> {
   const std = standardGespeichert();
   if (!roh) return std;
   return {
-    einstellungen: { ...std.einstellungen, ...(roh.einstellungen ?? {}), outlook: { ...std.einstellungen.outlook, ...(roh.einstellungen?.outlook ?? {}) } },
+    einstellungen: {
+      ...std.einstellungen,
+      ...(roh.einstellungen ?? {}),
+      outlook: { ...std.einstellungen.outlook, ...(roh.einstellungen?.outlook ?? {}) },
+      einrichtung: { ...std.einstellungen.einrichtung, ...(roh.einstellungen?.einrichtung ?? {}) },
+      tour: tourLesen(roh.einstellungen?.tour),
+    },
     vorlagen: Array.isArray(roh.vorlagen) && roh.vorlagen.length ? roh.vorlagen : std.vorlagen,
     autovervollstaendigung: roh.autovervollstaendigung ?? true,
   };

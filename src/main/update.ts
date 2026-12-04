@@ -6,9 +6,15 @@
  */
 import { app, BrowserWindow, ipcMain } from 'electron';
 import updater from 'electron-updater';
+import { fehlerMerken } from './diagnose';
 import { ERSTE_PRUEFUNG_MS, fehlerText, PRUEF_ABSTAND_MS, weiter, type UpdateEreignis, type UpdateStand } from '../shared/update/update';
 
 let stand: UpdateStand = { zustand: { art: 'bereit-zu-pruefen' }, version: app.getVersion() };
+
+/** Für „Diagnose kopieren“ (M6). */
+export function updateStandLesen(): UpdateStand {
+  return stand;
+}
 
 function senden(): void {
   for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.webContents.send('update:stand', stand);
@@ -56,7 +62,10 @@ export function updatesEinrichten(): void {
   autoUpdater.on('update-not-available', () => melden({ art: 'nicht-verfuegbar' }));
   autoUpdater.on('download-progress', (p) => melden({ art: 'fortschritt', prozent: p.percent }));
   autoUpdater.on('update-downloaded', (i) => melden({ art: 'geladen', version: i.version }));
-  autoUpdater.on('error', (e) => melden({ art: 'fehler', meldung: fehlerText(String(e?.message ?? e)) }));
+  autoUpdater.on('error', (e) => {
+    fehlerMerken('update', e);
+    melden({ art: 'fehler', meldung: fehlerText(String(e?.message ?? e)) });
+  });
 
   const pruefen = () => {
     // Fehler kommen zusätzlich über das „error“-Ereignis; hier nur nicht abstürzen.

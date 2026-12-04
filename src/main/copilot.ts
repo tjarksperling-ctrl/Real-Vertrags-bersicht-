@@ -10,8 +10,10 @@ import { randomUUID } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
 import { basename, extname } from 'node:path';
 import { kiAuftrag } from '../shared/ki/import';
-import type { KiDatei, KiErgebnis } from '../shared/api';
+import { copilotAuftrag, demoAntwort, type CopilotFrage } from '../shared/hilfe/copilot';
+import type { HilfeAntwort, KiDatei, KiErgebnis } from '../shared/api';
 import { graph, MsFehler, SCOPES_COPILOT, token } from './microsoft';
+import { fehlerMerken } from './diagnose';
 
 const ORDNER = 'Vertragsuebersicht KI-Import (temporaer)';
 const EINFACH_MAX = 4 * 1024 * 1024;
@@ -91,6 +93,7 @@ export async function kiAuswerten(d: KiDatei): Promise<KiErgebnis> {
     item = await hochladen(d);
     return { ok: true, text: await fragen(item) };
   } catch (e) {
+    fehlerMerken('ki-import', e);
     const t = e instanceof Error ? e.message : String(e);
     if (/403|Forbidden|license|Lizenz/i.test(t)) return { ok: false, fehler: `${t} Hinweis: Für die Copilot-Schnittstelle braucht jede Person eine Lizenz „Microsoft 365 Copilot“.` };
     if (e instanceof Error && e.name === 'TimeoutError') return { ok: false, fehler: 'Copilot hat nicht rechtzeitig geantwortet. Bitte erneut versuchen.' };
@@ -110,6 +113,38 @@ export async function kiTesten(): Promise<{ ok: boolean; ms?: number; fehler?: s
     return { ok: true, ms: Date.now() - t0 };
   } catch (e) {
     return { ok: false, fehler: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+/**
+ * Frage an Copilot in Hilfe und Einrichtung (M6): nur Hilfetexte + Frage, keine Datei, keine Websuche, keine Kundendaten.
+ */
+export async function hilfeFragen(f: CopilotFrage): Promise<HilfeAntwort> {
+  if (!f.frage.trim()) return { ok: false, fehler: 'Bitte eine Frage eingeben.' };
+  if (demo()) {
+    await new Promise((r) => setTimeout(r, 500));
+    return { ok: true, ...demoAntwort(f) };
+  }
+  try {
+    const a = copilotAuftrag(f);
+    const g = await graph<{ id: string }>('POST', '/beta/copilot/conversations', SCOPES_COPILOT, {});
+    const r = await graph<Antwort>(
+      'POST',
+      `/beta/copilot/conversations/${g.id}/chat`,
+      SCOPES_COPILOT,
+      { message: { text: a.text }, locationHint: { timeZone: 'Europe/Berlin' }, contextualResources: { webContext: { isWebEnabled: false } } },
+      { signal: AbortSignal.timeout(60_000) },
+    );
+    const texte = (r.messages ?? []).map((m) => m.text ?? '').filter((t) => t && t.trim() !== a.text.trim());
+    const t = texte[texte.length - 1];
+    if (!t) return { ok: false, fehler: 'Copilot hat keine Antwort geliefert.' };
+    return { ok: true, text: t.trim(), themen: a.themen };
+  } catch (e) {
+    fehlerMerken('copilot', e);
+    const t = e instanceof Error ? e.message : String(e);
+    if (/403|Forbidden|license|Lizenz/i.test(t)) return { ok: false, fehler: 'Copilot ist für Ihr Konto nicht freigeschaltet (Lizenz „Microsoft 365 Copilot“ nötig). Die Hilfe links funktioniert trotzdem.' };
+    if (e instanceof Error && e.name === 'TimeoutError') return { ok: false, fehler: 'Copilot hat nicht rechtzeitig geantwortet. Bitte erneut fragen.' };
+    return { ok: false, fehler: t };
   }
 }
 

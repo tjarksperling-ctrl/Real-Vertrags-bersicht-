@@ -528,7 +528,7 @@ export function EditorSeite({
     : {};
 
   const tabs = (
-    <div className="seg" style={{ marginLeft: 6 }} role="tablist">
+    <div className="seg" data-tour="ansicht" style={{ marginLeft: 6 }} role="tablist">
       {(
         [
           ['aktuell', 'Aktuell', '1'],
@@ -583,6 +583,7 @@ export function EditorSeite({
             <button
               type="button"
               className={`btn ${aufgabenOffen ? 'on' : ''}`}
+              data-tour="aufgaben"
               title={`Offene Aufgaben dieser Übersicht${aufgabeUeberfaellig ? ' · rot = eine ist überfällig' : ''}`}
               aria-pressed={aufgabenOffen}
               onClick={() => setAufgabenOffen(!aufgabenOffen)}
@@ -590,7 +591,7 @@ export function EditorSeite({
               <Sym n="tasks" /> Aufgaben {offeneAufgaben.length > 0 && <span className={`badge ${aufgabeUeberfaellig ? 'rot' : 'grau'}`}>{offeneAufgaben.length}</span>}
             </button>
             {extra}
-            <button type="button" className="btn primary" title={`${STRG} + P`} onClick={() => setPdfOffen(true)}>
+            <button type="button" className="btn primary" data-tour="pdf" title={`${STRG} + P`} onClick={() => setPdfOffen(true)}>
               <Sym n="pdf" /> PDF / E-Mail
             </button>
             <span className="mehr-menu">
@@ -643,7 +644,7 @@ export function EditorSeite({
             </span>
           </div>
         )}
-        <div className="bleiste">
+        <div className="bleiste" data-tour="bereichsleiste">
           <button type="button" className={`bl-item bl-gesamt knopf-rein ${nur ? '' : 'on'}`} onClick={() => setNur(null)}>
             <Sym n="columns" />
             Gesamt
@@ -803,7 +804,7 @@ function SyncSchalter({ u, onChange, uebertragung }: { u: Uebersicht; onChange: 
     t.current = setTimeout(() => setKarte(an), an ? 450 : 150);
   };
   return (
-    <span className="sync-wrap" onMouseEnter={() => zeigen(true)} onMouseLeave={() => zeigen(false)}>
+    <span className="sync-wrap" data-tour="sync" onMouseEnter={() => zeigen(true)} onMouseLeave={() => zeigen(false)}>
       <Schalter an={u.syncAktiv} cls={`sync ${karte ? 'sy-hover' : ''}`} onChange={onChange}>
         In „Neu“ übernehmen
       </Schalter>
@@ -857,7 +858,7 @@ function Vorteile({ u, sa, sn }: { u: Uebersicht; sa: number; sn: number }) {
     fokus.fokus(`sp:${i}`);
   };
   return (
-    <div className={`vorteile ${u.vorteile.aktiv ? '' : 'aus'}`}>
+    <div className={`vorteile ${u.vorteile.aktiv ? '' : 'aus'}`} data-tour="vorteile">
       <h3>
         Vorteile der Änderungen
         <span className="spacer" />

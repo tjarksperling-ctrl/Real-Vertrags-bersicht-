@@ -11,11 +11,20 @@ import { join } from 'node:path';
 import { PublicClientApplication, type AccountInfo, type ICachePlugin, type TokenCacheContext } from '@azure/msal-node';
 import type { MsKonto, MsZugang } from '../shared/api';
 import { graphNachricht, MAX_ANHANG, type MailAuftrag } from '../shared/microsoft/mail';
+import { festerZugang, GUID } from '../shared/microsoft/agentur';
+import { graphTermin, type TerminKontext } from '../shared/microsoft/kalender';
+import { datenAusMicrosoft, hatCopilotLizenz, type EinrichtungDaten, type LizenzDetail, type MsIch } from '../shared/hilfe/einrichtung';
+import type { Aufgabe } from '../shared/modell/typen';
 import { aktuelleAblage } from './ablage-ipc';
 import { sicherSchreiben } from './ablage';
+import { fehlerMerken } from './diagnose';
 
 export const GRAPH = 'https://graph.microsoft.com';
 export const SCOPES_OUTLOOK = ['User.Read', 'Mail.Send', 'Mail.ReadWrite', 'People.Read'];
+/** Aufgaben → „Erinnerung im Outlook-Kalender“ (M6). */
+export const SCOPES_KALENDER = ['Calendars.ReadWrite'];
+/** Bei der Anmeldung (Einrichtung) gleich alle Rechte für Outlook und Kalender zustimmen lassen. */
+export const SCOPES_ANMELDUNG = [...SCOPES_OUTLOOK, ...SCOPES_KALENDER];
 /** Laut Microsoft braucht die Copilot-Chat-API alle diese Rechte; dazu OneDrive für die kurzzeitige Ablage der Unterlage. */
 export const SCOPES_COPILOT = [
   'Files.ReadWrite',
@@ -29,7 +38,6 @@ export const SCOPES_COPILOT = [
 ];
 
 const demo = () => process.env['VTUE_MS_DEMO'] === '1';
-const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export class MsFehler extends Error {}
 
@@ -40,6 +48,17 @@ const zugangPfad = () => join(app.getPath('userData'), 'microsoft.json');
 export async function zugangLesen(): Promise<MsZugang | null> {
   const env = { clientId: process.env['VTUE_MS_CLIENT'] ?? '', tenantId: process.env['VTUE_MS_TENANT'] ?? '' };
   if (GUID.test(env.clientId) && GUID.test(env.tenantId)) return env;
+  const fest = festerZugang();
+  if (fest) return fest;
+  if (demo() && process.env['VTUE_MS_DEMO_ZUGANG'] === '0') {
+    try {
+      const j = JSON.parse(await readFile(zugangPfad(), 'utf8')) as MsZugang;
+      if (GUID.test(j.clientId) && GUID.test(j.tenantId)) return j;
+    } catch {
+      /* Vorführung „Zugang fehlt“ */
+    }
+    return null;
+  }
   if (demo()) return { clientId: '00000000-0000-0000-0000-000000000000', tenantId: '00000000-0000-0000-0000-000000000000' };
   const ag = (await aktuelleAblage().agenturLesen()) as { microsoft?: MsZugang } | null;
   if (ag?.microsoft && GUID.test(ag.microsoft.clientId) && GUID.test(ag.microsoft.tenantId)) return ag.microsoft;
@@ -136,15 +155,18 @@ const demoSeit = new Date('2026-10-14T09:12:00').toISOString();
 
 export async function kontoInfo(): Promise<MsKonto> {
   const z = await zugangLesen();
-  if (demo())
+  const fest = !!festerZugang();
+  if (demo()) {
+    if (!z) return { eingerichtet: false, angemeldet: false, fest };
     return demoAngemeldet
-      ? { eingerichtet: true, angemeldet: true, name: 'Tjark Sperling', mail: 't.sperling@agentur-muster.de', seit: demoSeit }
-      : { eingerichtet: true, angemeldet: false };
-  if (!z) return { eingerichtet: false, angemeldet: false };
+      ? { eingerichtet: true, angemeldet: true, fest, name: DEMO_ICH.displayName!, mail: DEMO_ICH.mail!, seit: demoSeit, copilot: lizenzCache }
+      : { eingerichtet: true, angemeldet: false, fest };
+  }
+  if (!z) return { eingerichtet: false, angemeldet: false, fest };
   const k = await konto().catch(() => null);
-  if (!k) return { eingerichtet: true, angemeldet: false };
+  if (!k) return { eingerichtet: true, angemeldet: false, fest };
   const seit = (k.idTokenClaims?.['iat'] as number | undefined) ? new Date((k.idTokenClaims!['iat'] as number) * 1000).toISOString() : undefined;
-  return { eingerichtet: true, angemeldet: true, name: k.name ?? k.username, mail: k.username, ...(seit ? { seit } : {}) };
+  return { eingerichtet: true, angemeldet: true, fest, name: k.name ?? k.username, mail: k.username, copilot: lizenzCache, ...(seit ? { seit } : {}) };
 }
 
 export async function anmelden(): Promise<MsKonto> {
@@ -152,12 +174,18 @@ export async function anmelden(): Promise<MsKonto> {
     demoAngemeldet = true;
     return kontoInfo();
   }
-  // erst abmelden, damit „Anderes Konto“ wirklich die Auswahl zeigt
-  await token(SCOPES_OUTLOOK);
+  try {
+    await token(SCOPES_ANMELDUNG);
+  } catch (e) {
+    fehlerMerken('anmeldung', e);
+    throw e;
+  }
+  lizenzCache = null;
   return kontoInfo();
 }
 
 export async function abmelden(): Promise<void> {
+  lizenzCache = null;
   if (demo()) {
     demoAngemeldet = false;
     return;
@@ -218,6 +246,7 @@ export async function mailSenden(m: MailAuftrag): Promise<MailErgebnis> {
     await graph('POST', '/v1.0/me/sendMail', SCOPES_OUTLOOK, { message: nachricht, saveToSentItems: true });
     return { ok: true };
   } catch (e) {
+    fehlerMerken('outlook', e);
     return { ok: false, fehler: e instanceof Error ? e.message : String(e) };
   }
 }
@@ -242,5 +271,79 @@ export async function kontakteSuchen(q: string): Promise<{ name: string; mail: s
       .filter((p) => p.mail);
   } catch {
     return [];
+  }
+}
+
+// ---------------------------------------------------------------- M6: Einrichtung, Lizenz, Kalender
+
+/** Vorführmodus: Person aus den Mockups; VTUE_MS_DEMO_COPILOT=0 → ohne Copilot-Lizenz (Sabine K.). */
+const demoOhneCopilot = () => process.env['VTUE_MS_DEMO_COPILOT'] === '0';
+const DEMO_ICH: MsIch = demoOhneCopilot()
+  ? { displayName: 'Sabine Krüger', mail: 's.krueger@agentur-muster.de' }
+  : { displayName: 'Tjark Sperling', mail: 't.sperling@agentur-muster.de' };
+
+/** null = noch nicht geprüft. */
+let lizenzCache: boolean | null = null;
+
+/** Hat die angemeldete Person „Microsoft 365 Copilot“? (Graph /me/licenseDetails, Recht User.Read) */
+export async function copilotLizenz(): Promise<{ lizenz: boolean | null; fehler?: string }> {
+  if (demo()) {
+    if (!demoAngemeldet) return { lizenz: null, fehler: 'Nicht bei Microsoft angemeldet.' };
+    await new Promise((r) => setTimeout(r, 300));
+    lizenzCache = !demoOhneCopilot();
+    return { lizenz: lizenzCache };
+  }
+  try {
+    const r = await graph<{ value: LizenzDetail[] }>('GET', '/v1.0/me/licenseDetails', SCOPES_OUTLOOK);
+    lizenzCache = hatCopilotLizenz(r.value ?? []);
+    return { lizenz: lizenzCache };
+  } catch (e) {
+    fehlerMerken('lizenz', e);
+    return { lizenz: null, fehler: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+/** Name, E-Mail und Agentur aus Microsoft für „Ihre Daten“. */
+export async function einrichtungsDaten(): Promise<EinrichtungDaten | null> {
+  if (demo()) return demoAngemeldet ? datenAusMicrosoft(DEMO_ICH, { displayName: 'Agentur Muster GmbH' }) : null;
+  try {
+    const ich = await graph<MsIch>('GET', '/v1.0/me?$select=displayName,givenName,surname,mail,userPrincipalName,companyName', SCOPES_OUTLOOK);
+    const org = await graph<{ value: { displayName?: string }[] }>('GET', '/v1.0/organization?$select=displayName', SCOPES_OUTLOOK).catch(() => ({ value: [] }));
+    return datenAusMicrosoft(ich, org.value[0] ?? null);
+  } catch (e) {
+    fehlerMerken('anmeldung', e);
+    return null;
+  }
+}
+
+/** Kalendertermin für eine Aufgabe anlegen bzw. ändern. Liefert die Event-Id. */
+export async function terminSetzen(a: Pick<Aufgabe, 'text' | 'faellig'>, k: TerminKontext, id?: string): Promise<{ id?: string; fehler?: string }> {
+  try {
+    const termin = graphTermin(a, k);
+    if (demo()) return { id: id ?? `demo-${Date.now()}` };
+    await token(SCOPES_KALENDER, true); // beim ersten Mal: Zustimmung für den Kalender
+    if (id) {
+      try {
+        await graph('PATCH', `/v1.0/me/events/${encodeURIComponent(id)}`, SCOPES_KALENDER, termin);
+        return { id };
+      } catch {
+        /* Termin in Outlook gelöscht → neu anlegen */
+      }
+    }
+    const e = await graph<{ id: string }>('POST', '/v1.0/me/events', SCOPES_KALENDER, termin);
+    return { id: e.id };
+  } catch (e) {
+    fehlerMerken('kalender', e);
+    return { fehler: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+export async function terminLoeschen(id: string): Promise<void> {
+  if (demo()) return;
+  try {
+    await graph('DELETE', `/v1.0/me/events/${encodeURIComponent(id)}`, SCOPES_KALENDER);
+  } catch (e) {
+    // schon gelöscht (404) ist kein Fehler
+    if (!/\(404\)/.test(e instanceof Error ? e.message : '')) fehlerMerken('kalender', e);
   }
 }
