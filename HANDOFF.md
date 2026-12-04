@@ -949,7 +949,7 @@ Konkret unübersichtlich:
   - **Hilfe-Bild:** Fehlte einmal ein Bild, blieben danach alle Themen ohne Bild. Jetzt je Thema neu.
   - **Kurzname ändern** erzeugte die Ablage neu → alle fremden Stände wurden erneut gemeldet. Jetzt nur Umbenennen (`Ablage.umbenennen`).
   - Ohne Befund: `main/microsoft.ts`, `main/hilfe-ipc.ts`, `App.tsx` (Einrichtung/Einführung/Kalender), `NeuerKunde.tsx`, `Aufgaben.tsx`.
-- Installer erneut per `[bauen]` (Lauf `47442628969`, Ergebnis siehe Übergabeprotokoll Teil 6). Nichts veröffentlicht.
+- Installer erneut per `[bauen]` (Commit `3c09587`, Lauf `47442628969`): **erfolgreich**, Artefakt `installer-Windows` (~131 MB). Nichts veröffentlicht.
 - Stand: Tests 216/216, Typprüfung, Build grün.
 
 ### Vorläufige Entscheidungen (Fortsetzung)
@@ -975,3 +975,12 @@ Konkret unübersichtlich:
 **Runde 5 – Montag und Veröffentlichung (21–25):** IDs vorher schicken und fest einbauen; Download über die Release-Seite des Update-Repos (SmartScreen erklärt); Zeitplan 10+10/15/20/5 Min; Test-Checkliste als PDF; Actions v6. Offene Fragen: *Wann kommen Anwendungs-ID und Verzeichnis-ID?* · *Hat jemand in der Agentur „Microsoft 365 Copilot“ (zum Prüfen der Lizenzerkennung)?* · *0.3.0 jetzt per `[veroeffentlichen]` veröffentlichen?* · *Noch offen aus Bild 8: KI-Konto je Benutzer (bisher) oder für die ganze Agentur?*
 
 **Unterlagen für Montag:** `ANLEITUNG-AGENTUR.md/.pdf`, `TESTS-AGENTUR.md/.pdf`.
+
+## Übergabeprotokoll Sitzung 32 (Teil 6, Ende der Nacht, 05.12.2026)
+
+- **Branch:** `claude/funny-ptolemy-gyi46v`, alles committet und gepusht. Tests 216/216, Typprüfung, Build grün. **Version 0.3.0**, Installer gebaut (Lauf `47442628969`, erfolgreich), **nicht veröffentlicht**.
+- **Erledigt:** Aufgaben 1–8 des Nachtauftrags. Geplante Aufgabe `trig_01UXPvvRGAkpPNyx34LFKagS` gelöscht. **STOPP** – Freigabe durch den Nutzer nötig.
+- **Morgen:** zuerst Ergebnis des Update-Tests 0.1.0 → 0.2.0 erfragen, dann die „Freigabeliste für den 05.12.2026“ Runde für Runde per Auswahl-Rückfrage (max. 4 je Runde). Änderungswünsche umsetzen; 0.3.0 erst nach Freigabe per Commit mit `[veroeffentlichen]`. Microsoft-IDs, sobald geschickt, in `src/shared/microsoft/agentur.ts` eintragen und neu bauen.
+
+**Prompt für den nächsten Chat:**
+> Lies HANDOFF.md auf dem Branch claude/funny-ptolemy-gyi46v und arbeite nach CLAUDE.md und dem „Übergabeprotokoll Sitzung 32 (Teil 6)“. Prüfe mit `npm install && npm test && npm run typecheck && npm run build`, dass alles grün ist. Frag mich zuerst nach dem Ergebnis des Update-Tests 0.1.0 → 0.2.0 und geh dann die „Freigabeliste für den 05.12.2026“ per Auswahl-Rückfragen (max. 4 je Runde) mit mir durch. Veröffentliche 0.3.0 erst nach meiner Freigabe.
