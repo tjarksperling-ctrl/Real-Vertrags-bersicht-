@@ -28,8 +28,8 @@ function melden(e: UpdateEreignis): void {
 function demo(art: string): UpdateStand | null {
   const jetzt = new Date(Date.now() - 12 * 60 * 1000).toISOString();
   const v = app.getVersion();
-  if (art === 'bereit') return { version: v, letztePruefung: jetzt, zustand: { art: 'bereit', version: '0.2.0' } };
-  if (art === 'laedt') return { version: v, letztePruefung: jetzt, zustand: { art: 'laedt', version: '0.2.0', prozent: 64 } };
+  if (art === 'bereit') return { version: v, letztePruefung: jetzt, zustand: { art: 'bereit', version: '0.3.1' } };
+  if (art === 'laedt') return { version: v, letztePruefung: jetzt, zustand: { art: 'laedt', version: '0.3.1', prozent: 64 } };
   if (art === 'aktuell') return { version: v, letztePruefung: jetzt, zustand: { art: 'aktuell' } };
   if (art === 'fehler') return { version: v, letztePruefung: jetzt, zustand: { art: 'fehler', meldung: fehlerText('ENOTFOUND') } };
   return null;
