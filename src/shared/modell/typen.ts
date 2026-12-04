@@ -141,6 +141,8 @@ export interface Aufgabe {
   /** Bezug auf einen Vertrag oder eine Untergruppe (Id). */
   bezug?: Id;
   outlookErinnerung: boolean;
+  /** Termin im Outlook-Kalender (Graph-Event-Id), wenn die Erinnerung angelegt wurde. */
+  outlookTerminId?: string;
   /** Angelegt am/von (M5a). */
   erstellt?: Zeitstempel;
   von?: string;
