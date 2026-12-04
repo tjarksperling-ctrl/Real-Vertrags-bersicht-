@@ -29,7 +29,7 @@ import { MAX_PINS } from './Start';
 /** Wie viele Übersichten sofort sichtbar sind; ältere per „… anzeigen“. */
 const SICHTBAR = 5;
 
-export type NeueArt = { art: 'uebernehmen'; quelle: string } | { art: 'vorlage'; vorlage: Vorlage } | { art: 'leer' };
+export type NeueArt = { art: 'uebernehmen'; quelle: string } | { art: 'vorlage'; vorlage: Vorlage } | { art: 'leer' } | { art: 'ki' };
 
 export interface KundenakteProps {
   kunde: Kunde;
@@ -124,7 +124,7 @@ export function Kundenakte(p: KundenakteProps) {
           </div>
         </div>
         <span className="spacer"></span>
-        <button type="button" className="btn" disabled title="KI-Import folgt mit Meilenstein 5b (KI-Konto nötig)">
+        <button type="button" className="btn" title="Neue Übersicht anlegen und Unterlagen per KI einlesen" onClick={() => p.onNeu({ art: 'ki' })}>
           <Sym n="sparkles" /> Mit Unterlagen starten
         </button>
         <span className="mehr-menu">

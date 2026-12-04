@@ -21,6 +21,7 @@ import {
   type Uebersicht,
 } from '../../../shared';
 import { Avatar, Schalter, Sym } from '../komponenten/ui';
+import { useMsKonto } from '../dialoge/einst/Outlook';
 
 export interface Bezug {
   id: string;
@@ -71,6 +72,11 @@ export function AufgabeFormular({ heute, benutzer, team, bezuege, anfang, onSpei
   const [prio, setPrio] = useState<Prioritaet>(anfang?.prioritaet ?? 'normal');
   const [wer, setWer] = useState(anfang?.zustaendig ?? benutzer);
   const [bezug, setBezug] = useState(anfang?.bezug ?? '');
+  const [konto] = useMsKonto();
+  const angemeldet = !!konto?.angemeldet;
+  // Neue Aufgabe: Erinnerung an, sobald Microsoft angemeldet ist (Vorläufige Entscheidung 17)
+  const [erinnerung, setErinnerung] = useState<boolean | null>(anfang ? anfang.outlookErinnerung : null);
+  const erinnerungAn = (erinnerung ?? angemeldet) && angemeldet && !!faellig;
   const feld = useRef<HTMLInputElement>(null);
   useEffect(() => feld.current?.focus(), []);
   const speichern = () => {
@@ -84,6 +90,8 @@ export function AufgabeFormular({ heute, benutzer, team, bezuege, anfang, onSpei
     a.zustaendig = wer;
     if (bezug) a.bezug = bezug;
     else delete a.bezug;
+    // ohne Anmeldung bleibt eine bestehende Einstellung erhalten (z. B. am PC ohne Microsoft bearbeitet)
+    a.outlookErinnerung = angemeldet ? erinnerungAn : (anfang?.outlookErinnerung ?? false);
     onSpeichern(a);
   };
   const personen = [benutzer, ...team.filter((t) => t !== benutzer)];
@@ -178,12 +186,26 @@ export function AufgabeFormular({ heute, benutzer, team, bezuege, anfang, onSpei
           </div>
         </div>
       )}
-      <div className="au-f" title="Folgt mit der Outlook-Anbindung (Meilenstein 5b)">
+      <div className="au-f">
         <label>Erinnerung</label>
-        <div className="au-fw nw gesperrt">
-          <span className="cbx" />
-          <span className="au-cb">
-            In Outlook-Kalender <small>· folgt mit Outlook</small>
+        <div
+          className={`au-fw nw ${angemeldet && faellig ? '' : 'gesperrt'}`}
+          title={!angemeldet ? 'Dafür einmal bei Microsoft anmelden: Einstellungen → Outlook' : !faellig ? 'Dafür braucht die Aufgabe ein Fälligkeitsdatum' : undefined}
+        >
+          <button
+            type="button"
+            role="checkbox"
+            aria-checked={erinnerungAn}
+            aria-label="Erinnerung im Outlook-Kalender"
+            className={`cbx knopf-rein ${erinnerungAn ? 'on' : ''}`}
+            disabled={!angemeldet || !faellig}
+            onClick={() => setErinnerung(!erinnerungAn)}
+          >
+            {erinnerungAn && <Sym n="check" />}
+          </button>
+          <span className="au-cb" onClick={() => angemeldet && faellig && setErinnerung(!erinnerungAn)}>
+            In Outlook-Kalender{' '}
+            <small>{!angemeldet ? '· nach Microsoft-Anmeldung (Einstellungen → Outlook)' : !faellig ? '· braucht ein Fälligkeitsdatum' : '· am Fälligkeitstag, 9:00'}</small>
           </span>
         </div>
       </div>
@@ -241,7 +263,7 @@ function AufgabeZeile({
         <div className="au-t" onDoubleClick={onBearbeiten}>
           {a.text}
         </div>
-        {(a.prioritaet === 'hoch' || bezugName) && (
+        {(a.prioritaet === 'hoch' || bezugName || (a.outlookErinnerung && !a.erledigt)) && (
           <div className="au-meta">
             {a.prioritaet === 'hoch' && (
               <span className="prio">
@@ -251,6 +273,11 @@ function AufgabeZeile({
             {bezugName && (
               <span className="au-v">
                 <Sym n="file" /> {bezugName}
+              </span>
+            )}
+            {a.outlookErinnerung && !a.erledigt && (
+              <span className="au-v" title={a.outlookTerminId ? 'Im Outlook-Kalender eingetragen (Fälligkeitstag, 9:00)' : 'Wird in den Outlook-Kalender der zuständigen Person eingetragen'}>
+                <Sym n="calendar" /> Outlook{a.outlookTerminId ? '' : ' …'}
               </span>
             )}
           </div>

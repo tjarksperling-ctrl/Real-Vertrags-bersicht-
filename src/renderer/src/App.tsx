@@ -1,4 +1,5 @@
 /** App-Rahmen: Seitenleiste + Start / Kundenakte / Editor, Dialoge, globale Tastenkürzel, Befehle aus Datei-Fenstern. */
+import { KI_OHNE_LIZENZ, kiStartMoeglich } from '../../shared/hilfe/einrichtung';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as Y from 'yjs';
 import {
@@ -74,6 +75,8 @@ interface Offen {
   aufgaben: boolean;
   /** Titel gleich bearbeiten (neue Übersicht aus der Kundenakte). */
   titel: boolean;
+  /** „Unterlagen per KI einlesen“ gleich öffnen (Mit Unterlagen). */
+  ki: boolean;
   n: number;
 }
 
@@ -117,6 +120,10 @@ function Oberflaeche({ speicher, info, gespeichert, setGespeichert }: { speicher
   const [neuId, setNeuId] = useState<string | null>(null);
   const [leisteOffen, setLeisteOffen] = useState(false);
   const [meldung, setMeldung] = useState<string | null>(null);
+  useEffect(() => {
+    speicher.kalenderFehler = (t) => setMeldung(t);
+    return () => void (speicher.kalenderFehler = undefined);
+  }, [speicher]);
   const suche = useRef<HTMLInputElement>(null);
   const e = gespeichert.einstellungen;
   // Bild 15: gemeinsam bearbeiten
@@ -158,10 +165,10 @@ function Oberflaeche({ speicher, info, gespeichert, setGespeichert }: { speicher
   };
 
   const oeffnen = useCallback(
-    async (uebersichtId: string, opt: { aufgaben?: boolean; titel?: boolean } = {}) => {
+    async (uebersichtId: string, opt: { aufgaben?: boolean; titel?: boolean; ki?: boolean } = {}) => {
       const doc = await speicher.uebersicht(uebersichtId);
       if (!doc) return;
-      setOffen((o) => ({ id: uebersichtId, doc, aufgaben: !!opt.aufgaben, titel: !!opt.titel, n: (o?.n ?? 0) + 1 }));
+      setOffen((o) => ({ id: uebersichtId, doc, aufgaben: !!opt.aufgaben, titel: !!opt.titel, ki: !!opt.ki, n: (o?.n ?? 0) + 1 }));
       setAnsicht('aktuell');
       setBand((b) => (b?.uebersichtId === uebersichtId ? b : null));
       if (gespeichert.autovervollstaendigung) {
@@ -206,11 +213,15 @@ function Oberflaeche({ speicher, info, gespeichert, setGespeichert }: { speicher
       const aus = BEREICH_TYPEN.filter((t) => !r.vorlage!.bereiche[t].aktiv).map((t) => BEREICH_NAME[t]);
       setBand({ uebersichtId: u.id, kunde: kunde.name, vorlage: r.vorlage.name, aus });
     } else setBand(null);
-    void oeffnen(u.id);
+    void oeffnen(u.id, { ki: r.ki });
   };
 
   /** Neue Übersicht aus der Kundenakte (Bild 1b „Neue Vertragsübersicht“). */
   const neueUebersichtAnlegen = async (kundeId: string, art: NeueArt) => {
+    if (art.art === 'ki') {
+      const r = await window.api.copilotLizenz().catch(() => ({ lizenz: null }));
+      if (!kiStartMoeglich(r.lizenz)) return setMeldung(KI_OHNE_LIZENZ);
+    }
     let aktuell = leereFassung();
     if (art.art === 'vorlage') aktuell = fassungAusVorlage(art.vorlage);
     if (art.art === 'uebernehmen') {
@@ -221,7 +232,7 @@ function Oberflaeche({ speicher, info, gespeichert, setGespeichert }: { speicher
     u.titel = titelVorschlag(new Date(), 'Jahresgespräch');
     speicher.uebersichtHinzufuegen(kundeId, u);
     protokoll('Übersicht angelegt', kundeId, u.titel);
-    void oeffnen(u.id, { titel: true });
+    void oeffnen(u.id, art.art === 'ki' ? { ki: true } : { titel: true });
   };
 
   /** Übersicht für die Einführung: die zuletzt geänderte – fehlt jede, wird ein Beispielkunde angelegt. */
@@ -353,7 +364,7 @@ function Oberflaeche({ speicher, info, gespeichert, setGespeichert }: { speicher
 
   useEffect(() => {
     if (!meldung) return;
-    const t = setTimeout(() => setMeldung(null), 6000);
+    const t = setTimeout(() => setMeldung(null), Math.max(6000, meldung.length * 70));
     return () => clearTimeout(t);
   }, [meldung]);
 
@@ -424,6 +435,7 @@ function Oberflaeche({ speicher, info, gespeichert, setGespeichert }: { speicher
           team={team}
           aufgabenStart={offen.aufgaben}
           titelStart={offen.titel}
+          kiStart={offen.ki}
           onKunde={() => kundeOeffnen(kunde.id)}
           onEreignis={(was) => protokoll(was, kunde.id, offeneInfo?.titel)}
           pdfPasswortStandard={e.pdfPasswortStandard}

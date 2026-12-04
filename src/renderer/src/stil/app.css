@@ -120,7 +120,8 @@ input.vl-vs.add { width: 90px; }
 .nk-x { display: grid; place-items: center; color: inherit; opacity: .7; }
 
 /* Hinweis unten mittig (Rückgängig) */
-.ub-toast { position: fixed; }
+.ub-toast { position: fixed; white-space: normal; width: max-content; max-width: min(640px, calc(100vw - 300px)); line-height: 1.4; }
+.ub-toast > svg.i { flex: none; }
 .ub-toast-a { color: #6cb4ff; }
 
 /* ---------- Dunkelmodus (Festlegung Sitzung 23: aus denselben Farb-Tokens; PDF immer hell). Klasse „dunkel“ setzt die App. ---------- */
@@ -515,3 +516,8 @@ img.ew-logo { display: block; }
 .hi-leer { color: var(--muted); font-size: 13px; padding: 10px 4px; }
 :root.dunkel .tour-blase, :root.dunkel .tour-pfeil { background: var(--card); }
 :root.dunkel .tour-cp, :root.dunkel .tour-cp-antwort { background: var(--side); border-color: var(--line); }
+
+/* M6: „Mit Unterlagen“ im Dialog „Neuer Kunde“ */
+.nk-ki-hinweis { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--accent-soft, #eef4ff); font-size: 13px; line-height: 1.45; }
+.nk-ki-hinweis svg.i { flex: none; margin-top: 2px; color: var(--accent); }
+.au-fw .au-cb { cursor: default; }

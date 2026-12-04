@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { festerZugang } from './agentur';
-import { graphTermin, terminAktion } from './kalender';
+import { graphTermin, istMeineAufgabe, terminAbgleich, terminAktion } from './kalender';
 import type { Aufgabe } from '../modell/typen';
 
 const a = (teil: Partial<Aufgabe> = {}): Aufgabe => ({ id: '1', text: 'Kfz-Angebot senden', faellig: '2026-12-10', erledigt: false, outlookErinnerung: true, ...teil });
@@ -32,15 +32,44 @@ describe('Kalender-Erinnerung', () => {
     expect(() => graphTermin(a({ faellig: null }))).toThrow(/Fälligkeitsdatum/);
   });
   it('Aktion je Änderung', () => {
-    expect(terminAktion(undefined, a())).toBe('anlegen');
-    expect(terminAktion(undefined, a({ outlookErinnerung: false }))).toBe('nichts');
-    expect(terminAktion(undefined, a({ faellig: null }))).toBe('nichts');
+    const art = (alt: Aufgabe | undefined, neu: Aufgabe | undefined, ich = 'Tjark S.') => terminAktion(alt, neu, ich).art;
+    expect(art(undefined, a())).toBe('anlegen');
+    expect(art(undefined, a({ outlookErinnerung: false }))).toBe('nichts');
+    expect(art(undefined, a({ faellig: null }))).toBe('nichts');
     const mit = a({ outlookTerminId: 'E1' });
-    expect(terminAktion(mit, mit)).toBe('nichts');
-    expect(terminAktion(mit, a({ outlookTerminId: 'E1', faellig: '2026-12-17' }))).toBe('aendern');
-    expect(terminAktion(mit, a({ outlookTerminId: 'E1', text: 'Neu' }))).toBe('aendern');
-    expect(terminAktion(mit, a({ outlookTerminId: 'E1', erledigt: true }))).toBe('loeschen');
-    expect(terminAktion(mit, a({ outlookTerminId: 'E1', outlookErinnerung: false }))).toBe('loeschen');
-    expect(terminAktion(mit, undefined)).toBe('loeschen');
+    expect(art(mit, mit)).toBe('nichts');
+    expect(art(mit, a({ outlookTerminId: 'E1', faellig: '2026-12-17' }))).toBe('aendern');
+    expect(art(mit, a({ outlookTerminId: 'E1', text: 'Neu' }))).toBe('aendern');
+    expect(terminAktion(mit, a({ outlookTerminId: 'E1', erledigt: true }), 'Tjark S.')).toEqual({ art: 'loeschen', id: 'E1' });
+    expect(art(mit, a({ outlookTerminId: 'E1', outlookErinnerung: false }))).toBe('loeschen');
+    expect(art(mit, undefined)).toBe('loeschen');
+    // nach dem Eintragen der Id: nichts mehr zu tun
+    expect(art(a(), a({ outlookTerminId: 'E1' }))).toBe('nichts');
   });
+  it('nur die zuständige Person verwaltet den Termin', () => {
+    expect(istMeineAufgabe({ zustaendig: 'Tjark S.' }, 'Tjark S.')).toBe(true);
+    expect(istMeineAufgabe({ zustaendig: 'Anna K.', von: 'Tjark S.' }, 'Tjark S.')).toBe(false);
+    expect(istMeineAufgabe({ von: 'Tjark S.' }, 'Tjark S.')).toBe(true);
+    expect(istMeineAufgabe({}, 'Tjark S.')).toBe(true);
+    const anna = a({ zustaendig: 'Anna K.' });
+    expect(terminAktion(undefined, anna, 'Tjark S.').art).toBe('nichts');
+    expect(terminAktion(undefined, anna, 'Anna K.').art).toBe('anlegen');
+    // Zuständigkeit wechselt: Tjark löscht seinen Termin, Anna übernimmt (Anpassen → legt bei Bedarf neu an)
+    const vorher = a({ zustaendig: 'Tjark S.', outlookTerminId: 'E1' });
+    const nachher = a({ zustaendig: 'Anna K.', outlookTerminId: 'E1' });
+    expect(terminAktion(vorher, nachher, 'Tjark S.')).toEqual({ art: 'loeschen', id: 'E1' });
+    expect(terminAktion(vorher, nachher, 'Anna K.')).toEqual({ art: 'aendern', id: 'E1' });
+  });
+  it('Abgleich ganzer Listen', () => {
+    const x = a({ id: 'x', outlookTerminId: 'E1' });
+    const y = a({ id: 'y' });
+    const s = terminAbgleich([x], [{ ...x, erledigt: true }, y], 'Tjark S.');
+    expect(s.map((t) => [t.art, t.aufgabe.id, t.id, t.idEntfernen])).toEqual([
+      ['loeschen', 'x', 'E1', true],
+      ['anlegen', 'y', undefined, undefined],
+    ]);
+    expect(terminAbgleich([x], [], 'Tjark S.')).toEqual([{ art: 'loeschen', aufgabe: x, id: 'E1' }]);
+    expect(terminAbgleich([x], [x], 'Tjark S.')).toEqual([]);
+  });
+
 });

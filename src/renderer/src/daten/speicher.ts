@@ -25,6 +25,8 @@ import {
   type Vorlage,
   FERN,
   MARKE_MS,
+  terminAbgleich,
+  type Aufgabe,
   fremdeMarken,
   type FremdMarke,
 } from '../../../shared';
@@ -58,6 +60,10 @@ export class Speicher {
   /** „geändert von …“ je Übersicht und Vertrag (Bild 15). */
   readonly marken = new Map<string, Map<string, FremdMarke>>();
   private readonly markenHoerer = new Set<() => void>();
+  /** Outlook-Kalender (M6): letzter bekannter Aufgabenstand je Übersicht; Meldung bei Fehlern. */
+  private readonly aufgabenStand = new Map<string, Aufgabe[]>();
+  private readonly kalenderTimer = new Map<string, ReturnType<typeof setTimeout>>();
+  kalenderFehler: ((text: string) => void) | undefined;
 
   static async oeffnen(demo: boolean, benutzer = ''): Promise<Speicher> {
     const s = new Speicher();
@@ -169,6 +175,7 @@ export class Speicher {
 
   private registrieren(id: string, doc: Y.Doc): void {
     this.docs.set(id, doc);
+    this.kalenderBeobachten(id, doc);
     this.beobachtenMelden();
     this.beobachten(`u-${id}`, doc, () => {
       const u = leseUebersicht(doc);
@@ -224,7 +231,59 @@ export class Speicher {
     }
   }
 
+  /**
+   * Kalender-Erinnerungen (M6): nach jeder Änderung der Aufgaben (eigene und fremde) die nötigen Termine im
+   * eigenen Outlook-Kalender anlegen, ändern oder löschen. Nur die zuständige Person verwaltet ihren Termin.
+   */
+  private kalenderBeobachten(id: string, doc: Y.Doc): void {
+    this.aufgabenStand.set(id, leseUebersicht(doc).aufgaben);
+    doc.on('update', () => {
+      clearTimeout(this.kalenderTimer.get(id));
+      this.kalenderTimer.set(
+        id,
+        setTimeout(() => void this.kalenderAbgleichen(id, doc), 600),
+      );
+    });
+  }
+
+  private async kalenderAbgleichen(id: string, doc: Y.Doc): Promise<void> {
+    this.kalenderTimer.delete(id);
+    if (!this.docs.has(id)) return;
+    const u = leseUebersicht(doc);
+    const schritte = terminAbgleich(this.aufgabenStand.get(id) ?? [], u.aufgaben, this.benutzer);
+    this.aufgabenStand.set(id, u.aufgaben);
+    if (!schritte.length) return;
+    const info = leseBestand(this.bestand);
+    const kunde = info.kunden.find((k) => k.id === u.kundeId)?.name;
+    const kontext = { ...(kunde ? { kunde } : {}), ...(u.titel ? { uebersicht: u.titel } : {}) };
+    for (const s of schritte) {
+      if (s.art === 'loeschen') {
+        await window.api.terminLoeschen(s.id!);
+        if (s.idEntfernen) this.terminIdSetzen(id, s.aufgabe.id, undefined);
+        continue;
+      }
+      const r = await window.api.terminSetzen({ aufgabe: { text: s.aufgabe.text, faellig: s.aufgabe.faellig }, ...kontext, ...(s.id ? { id: s.id } : {}) });
+      if (r.id) {
+        if (r.id !== s.id) this.terminIdSetzen(id, s.aufgabe.id, r.id);
+      } else this.kalenderFehler?.(`Die Erinnerung „${s.aufgabe.text}“ konnte nicht in den Outlook-Kalender eingetragen werden${r.fehler ? `: ${r.fehler}` : '.'}`);
+    }
+  }
+
+  private terminIdSetzen(uebersichtId: string, aufgabeId: string, terminId: string | undefined): void {
+    const doc = this.docs.get(uebersichtId);
+    if (!doc || !leseUebersicht(doc).aufgaben.some((a) => a.id === aufgabeId)) return;
+    const e = new Editor(doc);
+    try {
+      e.aufgabeAendern(aufgabeId, { outlookTerminId: terminId });
+    } finally {
+      e.undo.destroy();
+    }
+  }
+
   private vergessen(id: string): void {
+    clearTimeout(this.kalenderTimer.get(id));
+    this.kalenderTimer.delete(id);
+    this.aufgabenStand.delete(id);
     const name = `u-${id}`;
     clearTimeout(this.timer.get(name));
     this.timer.delete(name);

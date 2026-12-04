@@ -662,6 +662,72 @@ async function m6Ids() {
   }
 }
 
+/** M6 Aufgabe 4: Kalender-Erinnerung, „Mit Unterlagen“ (Neuer Kunde, Kundenakte). `ohne` = ohne Copilot-Lizenz. */
+async function m6Funktionen(ohne = false) {
+  const ordner = mkdtempSync(join(tmpdir(), 'vtue-ki-'));
+  const dateien = ['Police_Wohngebaeude.pdf', 'Kfz_Beitragsrechnung_2026.pdf'].map((n, i) => {
+    const p = join(ordner, n);
+    writeFileSync(p, Buffer.alloc(40_000 + i * 60_000, 1));
+    return p;
+  });
+  const env = { VTUE_MS_DEMO: '1', VTUE_MS_DEMO_ANGEMELDET: '1', VTUE_KI_DATEIEN: dateien.join('|'), ...(ohne ? { VTUE_MS_DEMO_COPILOT: '0' } : {}) };
+  const { app, win, daten } = await starten(env);
+  const n = ohne ? '-ohne-lizenz' : '';
+  try {
+    if (!ohne) {
+    // Aufgabe mit Erinnerung im Outlook-Kalender
+    await bergerOeffnen(win);
+    await win.click('.toolbar .btn:has-text("Aufgaben")');
+    await win.waitForSelector('.au-panel');
+    await win.click('.au-neu');
+    await win.keyboard.type('Rückruf wegen Kfz-Angebot');
+    await pause(200);
+    await bild(win, 'm6-aufgabe-kalender');
+    await win.click('.au-btns .btn.primary');
+    await win.waitForSelector('.au-row:has-text("Rückruf") .au-v:has-text("Outlook")');
+    await pause(1200);
+    await bild(win, 'm6-aufgabe-kalender-liste');
+    await win.click('.au-x');
+    }
+    // Neuer Kunde → „Mit Unterlagen (KI)“
+    await win.click('.sidebar .btn.primary');
+    await win.fill('#nk-name', 'Familie Hoffmann');
+    await win.click('.kk-anb:has-text("Mit Unterlagen")');
+    await win.waitForSelector('.nk-ki-hinweis');
+    await pause(300);
+    await bild(win, `m6-neuer-kunde-unterlagen${n}`);
+    if (ohne) {
+      await win.click('.sheet footer .btn:has-text("Abbrechen")');
+      await win.click('.nav li:has-text("Familie Berger")');
+      await win.click('.btn:has-text("Mit Unterlagen starten")');
+      await win.waitForSelector('.ub-toast');
+      await pause(300);
+      await bild(win, 'm6-kundenakte-unterlagen-ohne-lizenz');
+      return;
+    }
+    await win.click('.sheet footer .btn.primary');
+    await win.waitForSelector('.sheet.ki1');
+    await pause(400);
+    await bild(win, 'm6-neuer-kunde-ki-offen');
+    await win.click('.sheet.ki1 footer .btn:has-text("Abbrechen")');
+    // Kundenakte → „Mit Unterlagen starten“
+    await win.click('.nav li:has-text("Familie Berger")');
+    await win.click('.btn:has-text("Mit Unterlagen starten")');
+    await win.waitForSelector('.sheet.ki1');
+    await win.click('.ki-start .btn.primary:has-text("Verstanden")').catch(() => {});
+    await win.click('.ki-waehlen');
+    await win.waitForSelector('.kd:nth-child(2) .ok', { timeout: 15000 });
+    await pause(400);
+    await bild(win, 'm6-kundenakte-unterlagen');
+    await win.click('.sheet.ki1 footer .btn:has-text("Abbrechen")');
+  } finally {
+    await app.close();
+    rmSync(daten, { recursive: true, force: true });
+    rmSync(ordner, { recursive: true, force: true });
+  }
+}
+const m6FunktionenOhne = () => m6Funktionen(true);
+
 /** Bilder für Einstellungen → Hilfe (JPEG, in die App eingebunden: src/renderer/public/hilfe). */
 async function hilfe() {
   const ziel = join(wurzel, 'src/renderer/public/hilfe');
@@ -730,7 +796,7 @@ async function hilfe() {
   }
 }
 
-const schritte = { m2, m3, m4, m5, m5c, m5b, m5bOutlook, m5bZugang, m5bKi, m6, m6Ohne, m6Ids, hilfe };
+const schritte = { m2, m3, m4, m5, m5c, m5b, m5bOutlook, m5bZugang, m5bKi, m6, m6Ohne, m6Ids, m6Funktionen: () => m6Funktionen(), m6FunktionenOhne, hilfe };
 for (const [name, fn] of Object.entries(schritte)) {
   if (was === 'alle' || was === name) {
     console.log(`Screenshots ${name} …`);

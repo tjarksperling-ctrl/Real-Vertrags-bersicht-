@@ -10,14 +10,17 @@ import {
   type Vorlage,
 } from '../../../shared';
 import { Sym } from '../komponenten/ui';
+import { KI_OHNE_LIZENZ, kiStartMoeglich } from '../../../shared/hilfe/einrichtung';
 import { FARBE, NUMMER } from '../editor/Bereich';
 
-export type StartArt = 'leer' | 'vorlage';
+export type StartArt = 'leer' | 'vorlage' | 'ki';
 
 export interface NeuerKundeErgebnis {
   name: string;
   titel: string;
   vorlage: Vorlage | null;
+  /** „Mit Unterlagen“: nach dem Anlegen gleich „Unterlagen per KI einlesen“ öffnen. */
+  ki: boolean;
 }
 
 export function vorlageUntertitel(v: Vorlage): string {
@@ -75,6 +78,7 @@ export function NeuerKundeDialog({
   onOeffnen: (kundeId: string) => void;
   onVorlagenVerwalten: () => void;
 }) {
+  const [kiHinweis, setKiHinweis] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [titel, setTitel] = useState(titelVorschlag());
   const [art, setArt] = useState<StartArt>('vorlage');
@@ -86,17 +90,21 @@ export function NeuerKundeDialog({
 
   const anlegen = () => {
     if (!ok) return;
-    onAnlegen({ name: name.trim(), titel: titel.trim() || titelVorschlag(), vorlage: art === 'vorlage' ? (vorlage ?? null) : null });
+    onAnlegen({ name: name.trim(), titel: titel.trim() || titelVorschlag(), vorlage: art === 'vorlage' ? (vorlage ?? null) : null, ki: art === 'ki' });
   };
 
-  const kachel = (a: StartArt | 'ki', sym: string, n: string, d: string) => (
-    <button
-      type="button"
-      className={`kk-anb knopf-rein ${art === a ? 'on' : ''}`}
-      disabled={a === 'ki'}
-      title={a === 'ki' ? 'Folgt mit Meilenstein 5 (KI-Konto nötig)' : undefined}
-      onClick={() => a !== 'ki' && setArt(a)}
-    >
+  const waehlen = async (a: StartArt) => {
+    setKiHinweis(null);
+    if (a === 'ki') {
+      // Lizenz prüfen: ohne „Microsoft 365 Copilot“ ein verständlicher Hinweis statt eines Fehlers
+      const r = await window.api.copilotLizenz().catch(() => ({ lizenz: null }));
+      if (!kiStartMoeglich(r.lizenz)) return setKiHinweis(KI_OHNE_LIZENZ);
+    }
+    setArt(a);
+  };
+
+  const kachel = (a: StartArt, sym: string, n: string, d: string) => (
+    <button type="button" className={`kk-anb knopf-rein ${art === a ? 'on' : ''}`} onClick={() => void waehlen(a)}>
       <span className="es-sym">
         <Sym n={sym} />
       </span>
@@ -185,6 +193,20 @@ export function NeuerKundeDialog({
             {kachel('vorlage', 'tpl', 'Mit Vorlage', 'Untergruppen mit Symbolen fertig angelegt')}
             {kachel('ki', 'sparkles', 'Mit Unterlagen (KI)', 'KI liest PDFs/Scans, füllt „Aktuell“ vor')}
           </div>
+          {kiHinweis && (
+            <div className="nk-ki-hinweis" role="status">
+              <Sym n="info" />
+              <span>{kiHinweis}</span>
+            </div>
+          )}
+          {art === 'ki' && (
+            <div className="nk-ki-hinweis">
+              <Sym n="sparkles" />
+              <span>
+                Nach „Kunde anlegen“ öffnet sich gleich <b>„Unterlagen per KI einlesen“</b>: PDFs oder Scans wählen, Ergebnis prüfen, übernehmen. Der Kundenname wird nicht an die KI gesendet.
+              </span>
+            </div>
+          )}
           {art === 'vorlage' && vorlage && (
             <div className="nk-vorlage">
               <div className="nk-liste">

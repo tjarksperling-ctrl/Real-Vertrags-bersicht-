@@ -108,6 +108,7 @@ export function EditorSeite({
   pdfPasswortStandard = false,
   pdfZiel,
   aufgabenStart = false,
+  kiStart = false,
   titelStart = false,
   onKunde,
   onEreignis,
@@ -138,6 +139,8 @@ export function EditorSeite({
   onEreignis?: (was: string) => void;
   /** Seitenfeld „Aufgaben“ gleich offen (z. B. von der Startseite aus). */
   aufgabenStart?: boolean;
+  /** „Unterlagen per KI einlesen“ gleich öffnen (Neuer Kunde/Kundenakte „Mit Unterlagen“). */
+  kiStart?: boolean;
   /** Weitere Knöpfe in der Kopfzeile vor „PDF / E-Mail“ (z. B. „Auf Desktop speichern“). */
   extra?: ReactNode;
   /** Weitere Einträge im Menü „…“. */
@@ -172,7 +175,7 @@ export function EditorSeite({
   const [uebertragung, setUebertragung] = useState<Uebertragung | null>(null);
   const [menu, setMenu] = useState(false);
   const [pdfOffen, setPdfOffen] = useState(false);
-  const [kiOffen, setKiOffen] = useState(false);
+  const [kiOffen, setKiOffen] = useState(kiStart);
   const [aufgabenOffen, setAufgabenOffen] = useState(aufgabenStart);
   const inhalt = useRef<HTMLDivElement>(null);
   const fassung: FassungName = ansicht === 'neben' ? 'aktuell' : ansicht;

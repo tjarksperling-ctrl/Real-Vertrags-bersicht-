@@ -36,11 +36,59 @@ export function graphTermin(a: Pick<Aufgabe, 'text' | 'faellig'>, k: TerminKonte
 
 export type TerminAktion = 'anlegen' | 'aendern' | 'loeschen' | 'nichts';
 
+/**
+ * Der Termin liegt im Kalender der zuständigen Person (ohne Zuständige: wer die Aufgabe angelegt hat).
+ * Nur deren App legt ihn an, ändert oder löscht ihn – so entstehen im Team keine doppelten Termine.
+ */
+export function istMeineAufgabe(a: Pick<Aufgabe, 'zustaendig' | 'von'>, ich: string): boolean {
+  if (a.zustaendig) return a.zustaendig === ich;
+  return !a.von || a.von === ich;
+}
+
 /** Was mit dem Kalendertermin passieren muss, wenn sich eine Aufgabe ändert (`neu` = undefined: gelöscht). */
-export function terminAktion(alt: Aufgabe | undefined, neu: Aufgabe | undefined): TerminAktion {
-  const hatte = !!alt?.outlookTerminId;
-  const soll = !!neu && neu.outlookErinnerung && !!neu.faellig && !neu.erledigt;
-  if (!soll) return hatte ? 'loeschen' : 'nichts';
-  if (!hatte) return 'anlegen';
-  return alt!.faellig !== neu!.faellig || alt!.text !== neu!.text ? 'aendern' : 'nichts';
+export function terminAktion(alt: Aufgabe | undefined, neu: Aufgabe | undefined, ich: string): { art: TerminAktion; id?: string } {
+  const meinAlt = !!alt && istMeineAufgabe(alt, ich);
+  const meinNeu = !!neu && istMeineAufgabe(neu, ich);
+  if (!meinAlt && !meinNeu) return { art: 'nichts' };
+  const soll = !!neu && meinNeu && neu.outlookErinnerung && !!neu.faellig && !neu.erledigt;
+  if (!soll) {
+    // Zuständigkeit abgegeben: den eigenen (alten) Termin löschen; sonst den aktuellen
+    const id = meinAlt ? (alt!.outlookTerminId ?? neu?.outlookTerminId) : neu?.outlookTerminId;
+    return id ? { art: 'loeschen', id } : { art: 'nichts' };
+  }
+  const id = neu!.outlookTerminId;
+  if (!id) return { art: 'anlegen' };
+  // übernommen (bisher fremder Termin) oder Text/Datum geändert → anpassen (fehlt er, legt der Hauptprozess neu an)
+  if (!alt || !meinAlt || alt.faellig !== neu!.faellig || alt.text !== neu!.text) return { art: 'aendern', id };
+  return { art: 'nichts' };
+}
+
+export interface TerminSchritt {
+  art: Exclude<TerminAktion, 'nichts'>;
+  aufgabe: Aufgabe;
+  /** Termin-Id für „aendern“/„loeschen“. */
+  id?: string;
+  /** Nach dem Löschen die gespeicherte Termin-Id an der Aufgabe entfernen (Aufgabe besteht noch und ist meine). */
+  idEntfernen?: boolean;
+}
+
+/**
+ * Abgleich zweier Stände der Aufgabenliste einer Übersicht (vorher/nachher, egal ob eigene oder fremde Änderung).
+ * Ergebnis: die nötigen Kalender-Schritte für diese Person.
+ */
+export function terminAbgleich(alt: readonly Aufgabe[], neu: readonly Aufgabe[], ich: string): TerminSchritt[] {
+  const vorher = new Map(alt.map((a) => [a.id, a]));
+  const nachher = new Map(neu.map((a) => [a.id, a]));
+  const l: TerminSchritt[] = [];
+  for (const id of new Set([...vorher.keys(), ...nachher.keys()])) {
+    const a = vorher.get(id);
+    const n = nachher.get(id);
+    const r = terminAktion(a, n, ich);
+    if (r.art === 'nichts') continue;
+    const s: TerminSchritt = { art: r.art, aufgabe: (n ?? a)! };
+    if (r.id) s.id = r.id;
+    if (r.art === 'loeschen' && n?.outlookTerminId && istMeineAufgabe(n, ich)) s.idEntfernen = true;
+    l.push(s);
+  }
+  return l;
 }

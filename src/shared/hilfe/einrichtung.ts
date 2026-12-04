@@ -60,6 +60,15 @@ export interface EinrichtungStand {
   mitCopilot: boolean;
 }
 
+/** „Mit Unterlagen“ (Kundenakte, Neuer Kunde) ohne Copilot-Lizenz: verständlicher Hinweis statt Fehler. */
+export const KI_OHNE_LIZENZ =
+  '„Mit Unterlagen“ liest PDFs und Scans mit Microsoft 365 Copilot ein. Ihr Microsoft-Konto hat dafür keine Lizenz „Microsoft 365 Copilot“. Sie können die Verträge wie gewohnt von Hand eintragen – oder Ihren Administrator um eine Lizenz bitten (mehr unter Einstellungen → Hilfe → Copilot verbinden).';
+
+/** Darf „Mit Unterlagen“ starten? Nur bei sicher fehlender Lizenz nicht; unbekannt (nicht angemeldet) → der KI-Dialog meldet an. */
+export function kiStartMoeglich(lizenz: boolean | null | undefined): boolean {
+  return lizenz !== false;
+}
+
 export const EINRICHTUNG_NEU: EinrichtungStand = { fertig: false, mitCopilot: false };
 
 /** Nächster Schritt: ohne Anmeldung entfällt „Copilot“. */

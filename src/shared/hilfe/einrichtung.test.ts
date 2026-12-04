@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { datenAusMicrosoft, hatCopilotLizenz, kurzname, naechsterSchritt, oneDriveArt, ordnerSortieren, vorigerSchritt } from './einrichtung';
+import { datenAusMicrosoft, hatCopilotLizenz, kurzname, naechsterSchritt, oneDriveArt, ordnerSortieren, vorigerSchritt, KI_OHNE_LIZENZ, kiStartMoeglich } from './einrichtung';
 
 describe('Einrichtung', () => {
   it('ohne Anmeldung wird „Copilot“ übersprungen', () => {
@@ -52,5 +52,15 @@ describe('Einrichtung', () => {
     expect(oneDriveArt('Agentur Muster', ['Agentur Muster'])).toBe('sharepoint');
     expect(oneDriveArt('Dokumente', ['Agentur Muster'])).toBeNull();
     expect(oneDriveArt('OneDrive', [])).toBeNull();
+  });
+});
+
+describe('Mit Unterlagen ohne Lizenz', () => {
+  it('nur bei sicher fehlender Lizenz gesperrt', () => {
+    expect(kiStartMoeglich(true)).toBe(true);
+    expect(kiStartMoeglich(null)).toBe(true);
+    expect(kiStartMoeglich(undefined)).toBe(true);
+    expect(kiStartMoeglich(false)).toBe(false);
+    expect(KI_OHNE_LIZENZ).toMatch(/Microsoft 365 Copilot/);
   });
 });
