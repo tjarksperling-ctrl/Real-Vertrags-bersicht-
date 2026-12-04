@@ -685,4 +685,19 @@ Konkret unübersichtlich:
 ## Sitzung 30 – Nachtrag (04.12.2026)
 
 - Update-Repo `vertragsuebersicht-updates` gab es noch nicht → vom Nutzer neu angelegt (Public, mit README). Neues Fine-grained Token (nur dieses Repo, *Contents: Read and write*) als Repository-Secret `UPDATES_TOKEN` hinterlegt (Screenshot geprüft).
-- Veröffentlichung 0.2.0 per `[veroeffentlichen]` erneut angestoßen.
+- Veröffentlichung 0.2.0 per `[veroeffentlichen]` erneut angestoßen: Commit `5aea458`, **Lauf 47422244041** (lief beim Sitzungsende noch, Ergebnis im neuen Chat prüfen). Nutzer wollte den Lauf weiterlaufen lassen.
+
+## Übergabeprotokoll Sitzung 30 (Ende, 04.12.2026)
+
+- **Branch:** `claude/funny-ptolemy-gyi46v`, alles gepusht. Stand: M1–M5c freigegeben (M5c ohne Zertifikat), 178 Tests grün.
+- **Erledigt:** Update-Repo `vertragsuebersicht-updates` angelegt (Public, README) · Secret `UPDATES_TOKEN` neu und richtig unter Actions → Repository secrets · Mac-Build nur per Handstart · Veröffentlichung 0.2.0 angestoßen (Lauf 47422244041).
+- **Hinweis Token:** Fine-grained Token, Ablauf vom Nutzer gewählt (vermutlich 90 Tage, etwa Anfang März 2027) → rechtzeitig erneuern (Profil → Settings → Developer settings → Fine-grained tokens → Regenerate, dann Secret per Stift aktualisieren).
+- **Offen, als Nächstes:**
+  1. Lauf 47422244041 prüfen: grün? Release `v0.2.0` in `tjarksperling-ctrl/vertragsuebersicht-updates` mit `latest.yml` und Setup-`.exe` vorhanden? Bei Fehler beheben und erneut per `[veroeffentlichen]` veröffentlichen.
+  2. Dem Nutzer (nutzt ein iPad zum Lesen von GitHub, braucht sehr einfache Schritt-für-Schritt-Anleitungen mit Links) eine Testanleitung geben: 0.1.0-Installer aus Lauf 41678677595 (Artifact `installer-Windows`, nur bis ca. 02.12.2026 abrufbar – **evtl. abgelaufen**; dann 0.1.0 neu bauen: Version kurz auf 0.1.0 setzen und per `[bauen]` bauen, oder Update-Test mit 0.2.0 → 0.2.1) auf einem Windows-PC installieren → Update auf 0.2.0 prüfen.
+  3. Danach echte M5b-Tests: Microsoft-IDs in der App eintragen (Einstellungen → Outlook), Outlook senden, KI-Import über Copilot, SharePoint-Ordner auf zwei PCs (noch nicht eingerichtet).
+  4. Drei Lücken nachbauen (in freigegebenen Mockups, in der App noch gesperrt mit „folgt mit 5b“): Aufgaben → „Erinnerung im Outlook-Kalender“ (`src/renderer/src/aufgaben/Aufgaben.tsx`), Kundenakte → „Mit Unterlagen starten“ (`src/renderer/src/seiten/Kundenakte.tsx`), Neuer Kunde → „Mit Unterlagen“ (`src/renderer/src/dialoge/NeuerKunde.tsx`). Danach + Korrekturen aus den Tests → Version 0.3.0.
+  5. Später/optional: Windows-Signatur (Zertifikat), Mac (Kontingent + Apple-Konto).
+
+**Prompt für den nächsten Chat:**
+> Lies HANDOFF.md auf dem Branch claude/funny-ptolemy-gyi46v und arbeite nach CLAUDE.md und dem Übergabeprotokoll Sitzung 30 (Ende). Übernimm zuerst den Stand dieses Branches in deinen Arbeitsbranch und prüfe mit `npm install && npm test && npm run typecheck`, dass alles grün ist. Prüfe dann den GitHub-Actions-Lauf 47422244041 („Auslieferung“, Veröffentlichung 0.2.0) und ob im Repo tjarksperling-ctrl/vertragsuebersicht-updates das Release v0.2.0 mit Setup und latest.yml liegt; behebe Fehler und veröffentliche bei Bedarf erneut per `[veroeffentlichen]`. Gib mir danach eine sehr einfache Schritt-für-Schritt-Testanleitung mit direkten Links (ich lese GitHub auf dem iPad, getestet wird auf einem Windows-PC): Version 0.1.0 installieren → Update auf 0.2.0. Danach frag mich per Auswahl-Rückfrage nach dem Testergebnis und ob ich mit den Microsoft-Tests (Outlook, KI-Import, zwei PCs im SharePoint-Ordner) oder mit den drei gesperrten Funktionen (Outlook-Erinnerung bei Aufgaben, „Mit Unterlagen starten“ in Kundenakte und bei Neuer Kunde) weitermachen möchte. Halte den Fortschritt laufend in HANDOFF.md fest und erstelle am Ende ein Übergabeprotokoll mit dem Prompt für den nächsten Chat.
