@@ -939,3 +939,39 @@ Konkret unübersichtlich:
 **Prompt für den nächsten Chat:**
 > Lies HANDOFF.md auf dem Branch claude/funny-ptolemy-gyi46v und arbeite nach CLAUDE.md, dem Abschnitt „Auftrag für die Nacht – Sitzung 32“ und dem neuesten „Übergabeprotokoll Sitzung 32“ (Teil 5 oder später). Arbeite direkt auf dem Branch claude/funny-ptolemy-gyi46v weiter und pushe dorthin. Prüfe zuerst mit `npm install && npm test && npm run typecheck && npm run build`, dass alles grün ist. Versuche als Erstes, mit create_trigger eine stündliche geplante Aufgabe in diese Sitzung anzulegen („Nachtarbeit fortsetzen“: falls unterbrochen, z. B. durch das 5-h-Nutzungslimit, sofort weitermachen; sonst nichts tun), und lösche sie am Ende (wird das abgelehnt, ohne sie weiterarbeiten). Mach dann nahtlos mit den offenen Punkten aus dem Übergabeprotokoll weiter nach den Nacht-Regeln: keine Rückfragen, Annahmen als „Vorläufige Entscheidung“ (fortlaufend nummeriert) in HANDOFF.md, Tests für neue Logik, Tests/Typprüfung/Build grün, Screenshots für neue Abläufe, Selbstprüfung des Diffs, regelmäßig committen und pushen, nichts veröffentlichen (Installer nur per `[bauen]`). Übergib nach den festen Auslösern in CLAUDE.md (spätestens bei etwa 15 % Kontext): Übergabeprotokoll in HANDOFF.md schreiben, pushen und automatisch eine neue Sitzung (create_session, gleicher Branch) mit diesem Prompt starten, dann die geplante Aufgabe dieser Sitzung löschen. Am Ende aller Aufgaben: STOPP mit kurzer Freigabeliste und Übergabeprotokoll. Morgen fragst du mich zuerst nach dem Ergebnis des Update-Tests 0.1.0 → 0.2.0 und gehst dann die Freigabeliste per Auswahl-Rückfragen (max. 4 je Runde) mit mir durch.
 - Neue Sitzung Teil 6: `session_01AQcgmA2SnYJDrTEyLdhqTS`; geplante Aufgabe `trig_019rpuv5MAbMHAwiVV3sZ4gL` gelöscht.
+
+## Sitzung 32 Teil 6 – Fortschritt (Nacht 04./05.12.2026)
+
+- Geplante Aufgabe „Nachtarbeit fortsetzen“ angelegt (`trig_01UXPvvRGAkpPNyx34LFKagS`), am Ende gelöscht.
+- **Aufgabe 8 Selbstprüfung abgeschlossen.** Restliche Dateien geprüft; Funde behoben (Commit `3c09587`):
+  - **Assistent hing im Schritt „Copilot“** bei „Lizenz wird geprüft …“, wenn die Prüfung fehlschlug (z. B. offline, Recht fehlt) – „Weiter“ blieb gesperrt. Jetzt Hinweis + „Erneut prüfen“, „Ohne KI weiter“ möglich.
+  - **Einzelschritt aus der Hilfe („In der App zeigen“):** ← blätterte zu anderen Schritten, Esc zeigte den Chip „Einführung pausiert“. Jetzt kein Blättern, Esc schließt (Test ergänzt).
+  - **Hilfe-Bild:** Fehlte einmal ein Bild, blieben danach alle Themen ohne Bild. Jetzt je Thema neu.
+  - **Kurzname ändern** erzeugte die Ablage neu → alle fremden Stände wurden erneut gemeldet. Jetzt nur Umbenennen (`Ablage.umbenennen`).
+  - Ohne Befund: `main/microsoft.ts`, `main/hilfe-ipc.ts`, `App.tsx` (Einrichtung/Einführung/Kalender), `NeuerKunde.tsx`, `Aufgaben.tsx`.
+- Installer erneut per `[bauen]` (Lauf `47442628969`, Ergebnis siehe Übergabeprotokoll Teil 6). Nichts veröffentlicht.
+- Stand: Tests 216/216, Typprüfung, Build grün.
+
+### Vorläufige Entscheidungen (Fortsetzung)
+26. **Lizenzprüfung fehlgeschlagen** (nicht „keine Lizenz“): Assistent geht „Ohne KI“ weiter, Copilot später unter Einstellungen → Hilfe → „Mit Copilot verbinden“.
+27. **„In der App zeigen“** ist ein einzelner Schritt: kein Zurück/Weiter-Blättern, Esc schließt ihn, der gespeicherte Fortschritt der Einführung bleibt unberührt.
+
+## Freigabeliste für den 05.12.2026 (je Punkt ein Satz, als Auswahl-Rückfragen vorbereitet)
+
+**Runde 0 – zuerst:** Update-Test 0.1.0 → 0.2.0: *Hat geklappt* / *Fehler (bitte beschreiben)* / *Noch nicht getestet*.
+
+**Runde 1 – Bilder (Mockups `mockups/bilder/m6-*`, App-Screenshots `mockups/bilder/app-m6-*`):**
+1. **Einrichtungs-Assistent** (`app-m6-einrichtung-willkommen|anmelden|anmelden-ids|copilot|copilot-ohne|daten|daten-ohne-ki|ordner|ordner-fehlt|fertig`): 6 Schritte, ca. 10 Min, mit/ohne Copilot. *Freigeben / Ändern*.
+2. **Einführung** (`app-m6-einfuehrung`, `-1`, `-pausiert`): 12 hervorgehobene Stellen, Zurück/Weiter/Überspringen/Pausieren/Beenden. *Freigeben / Ändern*.
+3. **Hilfe** (`app-m6-hilfe`, `-suche`, `-zeigen`, `-ohne-copilot`): 16 Themen mit echten Screenshots, Suche, Copilot-Fragefeld bzw. „Mit Copilot verbinden“, „Diagnose kopieren“. *Freigeben / Ändern*.
+4. **Drei freigeschaltete Funktionen** (`app-m6-aufgabe-kalender(-liste)`, `app-m6-neuer-kunde-unterlagen(-ohne-lizenz)`, `app-m6-neuer-kunde-ki-offen`, `app-m6-kundenakte-unterlagen(-ohne-lizenz)`). *Freigeben / Ändern*.
+
+**Runde 2 – Entscheidungen Einrichtung (1, 2, 4, 5, 11, 14, 26):** Assistent ohne Schritt „Standards“; geht ohne Microsoft; Kurzname ersetzt Windows-Namen; Ordnerwechsel erst bei „Fertig“, danach Neustart der Oberfläche; bestehende Installationen sehen ihn nach dem Update einmal; bei Lizenzfehler ohne KI weiter. Fragen: *Alle so lassen?* · *„Standards“-Schritt doch aufnehmen?* · *Assistent nach „Später einrichten“ beim nächsten Start erneut zeigen?* · *Kurzname-Format „Vorname N.“ ok?*
+
+**Runde 3 – Einführung/Hilfe (3, 6, 12, 13, 15, 16, 27):** schematische Erklärungsbilder statt Microsoft-Screenshots; Beispielkunde „Beispiel – Familie Muster“, wenn noch keine Kunden da sind (bleibt, löschbar); Fortschritt über Neustart; App bleibt während der Einführung bedienbar; Hilfe-Screenshots JPEG. Fragen: *Beispielkunde ok oder lieber ohne?* · *Echte Microsoft-Bilder aus der Agentur nachreichen?* · *Rest so lassen?*
+
+**Runde 4 – Kalender/KI/Diagnose (7–10, 17–20):** Termin 9:00–9:15 am Fälligkeitstag im Kalender der zuständigen Person, Häkchen bei neuen Aufgaben vorbelegt; Copilot-Lizenz per `/me/licenseDetails`; Diagnose ohne Kundendaten; Copilot-Fragen bereinigt; „Mit Unterlagen“ startet leer; nur sicher fehlende Lizenz sperrt. Fragen: *Uhrzeit 9:00 ok?* · *Häkchen vorbelegt ok?* · *Rest so lassen?*
+
+**Runde 5 – Montag und Veröffentlichung (21–25):** IDs vorher schicken und fest einbauen; Download über die Release-Seite des Update-Repos (SmartScreen erklärt); Zeitplan 10+10/15/20/5 Min; Test-Checkliste als PDF; Actions v6. Offene Fragen: *Wann kommen Anwendungs-ID und Verzeichnis-ID?* · *Hat jemand in der Agentur „Microsoft 365 Copilot“ (zum Prüfen der Lizenzerkennung)?* · *0.3.0 jetzt per `[veroeffentlichen]` veröffentlichen?* · *Noch offen aus Bild 8: KI-Konto je Benutzer (bisher) oder für die ganze Agentur?*
+
+**Unterlagen für Montag:** `ANLEITUNG-AGENTUR.md/.pdf`, `TESTS-AGENTUR.md/.pdf`.
