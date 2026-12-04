@@ -90,7 +90,7 @@ export function MsKontoBox({ konto, setKonto }: { konto: MsKonto | null; setKont
 }
 
 /** Einmalig: Anwendungs-ID + Verzeichnis-ID der App-Registrierung (Entra ID) eintragen. */
-function ZugangBox({ onFertig }: { onFertig: () => void }) {
+export function ZugangBox({ onFertig }: { onFertig: () => void }) {
   const [z, setZ] = useState<MsZugang>({ clientId: '', tenantId: '' });
   const [fehler, setFehler] = useState<string | null>(null);
   return (

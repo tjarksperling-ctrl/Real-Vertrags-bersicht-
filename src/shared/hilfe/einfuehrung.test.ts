@@ -3,6 +3,8 @@ import {
   TOUR_NEU,
   TOUR_SCHRITTE,
   tourBeenden,
+  tourSelektor,
+  blasenPosition,
   tourEinzeln,
   tourFortschritt,
   tourLesen,
@@ -61,5 +63,21 @@ describe('Einführung', () => {
     expect(tourLesen(null)).toEqual(TOUR_NEU);
     expect(tourLesen({ status: 'quatsch' })).toEqual(TOUR_NEU);
     expect(tourLesen({ status: 'pausiert', schritt: 99, uebersprungen: ['a', 3] })).toEqual({ status: 'pausiert', schritt: 11, uebersprungen: ['a'] });
+  });
+});
+
+describe('tourSelektor und blasenPosition', () => {
+  it('liefert Attribut-Selektoren und die beiden Sonderziele', () => {
+    expect(tourSelektor('pdf')).toBe('[data-tour="pdf"]');
+    expect(tourSelektor('erste-ug')).toBe('.bereich .ug.v1');
+    expect(tourSelektor('griff')).toBe('.ug.v1 .ug-kopf .grip');
+    expect(tourSelektor('a"]b')).toBe('[data-tour="ab"]');
+  });
+  it('setzt die Blase unter das Ziel, sonst darüber, und hält sie im Fenster', () => {
+    const f = { width: 1000, height: 700 };
+    const b = { width: 400, height: 200 };
+    expect(blasenPosition({ left: 100, top: 50, width: 80, height: 30 }, f, b)).toEqual({ left: 100, top: 96, oben: false });
+    expect(blasenPosition({ left: 900, top: 600, width: 80, height: 30 }, f, b)).toEqual({ left: 588, top: 384, oben: true });
+    expect(blasenPosition({ left: 0, top: 100, width: 80, height: 560 }, f, b).top).toBe(488);
   });
 });

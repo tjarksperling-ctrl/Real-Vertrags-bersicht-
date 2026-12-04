@@ -105,3 +105,26 @@ export function tourSpeicherbar(alt: TourStand, neu: TourStand): TourStand {
   const { einzeln: _e, ...rest } = neu;
   return rest;
 }
+
+/** CSS-Selektor des Ziel-Elements. Zwei Ziele haben kein eigenes Attribut (erste Untergruppe, ihr Griff). */
+export function tourSelektor(ziel: string): string {
+  if (ziel === 'erste-ug') return '.bereich .ug.v1';
+  if (ziel === 'griff') return '.ug.v1 .ug-kopf .grip';
+  return `[data-tour="${ziel.replace(/[^a-z0-9-]/gi, '')}"]`;
+}
+
+/** Position der Sprechblase: unter dem Ziel, sonst darüber; waagerecht im Fenster gehalten. */
+export function blasenPosition(
+  ziel: { left: number; top: number; width: number; height: number },
+  fenster: { width: number; height: number },
+  blase: { width: number; height: number },
+  abstand = 16,
+): { left: number; top: number; oben: boolean } {
+  const rand = 12;
+  const left = Math.max(rand, Math.min(ziel.left, fenster.width - blase.width - rand));
+  const unten = ziel.top + ziel.height + abstand;
+  if (unten + blase.height <= fenster.height - rand) return { left, top: unten, oben: false };
+  const oben = ziel.top - abstand - blase.height;
+  if (oben >= rand) return { left, top: oben, oben: true };
+  return { left, top: Math.max(rand, fenster.height - blase.height - rand), oben: false };
+}
