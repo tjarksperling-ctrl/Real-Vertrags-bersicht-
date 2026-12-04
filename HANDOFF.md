@@ -707,3 +707,5 @@ Konkret unübersichtlich:
 - **Branch:** `claude/funny-ptolemy-gyi46v` weitergeführt. `npm test` 178/178, `npm run typecheck` grün.
 - **Lauf 47422244041 fehlgeschlagen:** Secret kam an, aber GitHub lehnte das Release ab: „Published releases must have a valid tag“ (Tag `v0.2.0` gab es im Update-Repo nicht).
 - **Behoben:** Workflow legt beim Veröffentlichen zuerst den Tag im Update-Repo an, electron-builder lädt das Release als Entwurf hoch (`releaseType: draft`), danach wird es per `gh release edit --draft=false --latest` freigegeben. Veröffentlichung 0.2.0 erneut per `[veroeffentlichen]` angestoßen.
+- **Lauf 47422776880:** grün, aber `latest.yml` fehlte. Grund: Lauf 47422244041 hatte Release `v0.2.0` doch angelegt (nur Setup), der 422-Fehler kam vom zweiten gleichzeitigen Upload. Das bestehende Release blockierte den Entwurf.
+- **Behoben:** Workflow entfernt vor dem Hochladen ein unvollständiges Release (ohne `latest.yml`, Tag bleibt), bricht bei vollständigem Release mit Hinweis „Version erhöhen“ ab und legt den Entwurf selbst an. Erneut `[veroeffentlichen]`.

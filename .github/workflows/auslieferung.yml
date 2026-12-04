@@ -56,6 +56,17 @@ jobs:
             gh api "repos/$repo/git/refs" -f ref="refs/tags/$tag" -f sha="$sha" >/dev/null
             echo "Tag $tag angelegt ($sha)"
           fi
+          # Unvollständiges Release (z. B. nach abgebrochenem Lauf, ohne latest.yml) entfernen, sonst lädt electron-builder nichts hoch
+          if dateien=$(gh release view "$tag" -R "$repo" --json assets --jq '.assets[].name' 2>/dev/null); then
+            if echo "$dateien" | grep -qx 'latest.yml'; then
+              echo "::error::Release $tag ist bereits vollständig veröffentlicht – Version in package.json erhöhen"; exit 1
+            fi
+            gh release delete "$tag" -R "$repo" --yes
+            echo "Unvollständiges Release $tag entfernt (Tag bleibt)"
+          fi
+          # Entwurf vorab anlegen: electron-builder lädt mehrere Dateien gleichzeitig hoch und legte sonst doppelt an
+          gh release create "$tag" -R "$repo" --draft --verify-tag --title "${tag#v}" --notes "Version ${tag#v}"
+          echo "Entwurf $tag angelegt"
       - name: Installer bauen (und bei Tag veröffentlichen)
         shell: bash
         env:
