@@ -714,3 +714,26 @@ Konkret unübersichtlich:
 - **Testanleitung an Nutzer gegeben:** Artifact herunterladen (am PC bei GitHub angemeldet) → ZIP entpacken → Setup 0.1.0 installieren (SmartScreen: „Weitere Informationen“ → „Trotzdem ausführen“) → App öffnen, Einstellungen → Allgemein → „Version und Updates“ → nach ca. 15 s lädt 0.2.0 → „Jetzt neu starten“ → Version 0.2.0 prüfen.
 - **Neuer Wunsch: Einrichtungs- und Hilfe-Assistent (M6).** Entscheidungen: Microsoft-IDs **fest einbauen** (Nutzer schickt sie aus der Agentur; bis dahin Eingabe als Notlösung) · Hilfsmittel: **Hervorhebung in der App** (Einführung), **Screenshots** im Hilfe-Bereich · M6 **vor dem Agentur-Test** in 0.3.0 · nur manche Mitarbeiter haben eine Copilot-Lizenz → KI **optional, einfach zu verbinden**, bebilderte Hilfe immer ohne KI. Kostenloses Copilot Chat reicht laut Microsoft nicht für die App-Schnittstelle (geprüft 12/2026). Planentwurf in `PLAN.md` Punkt 7.6 → **Freigabe Plan offen, danach Mockups**.
 - Nutzer hat nur einen PC und noch keine Microsoft-/SharePoint-Zugänge → Microsoft-Tests und zwei PCs erst in der Agentur.
+
+## Übergabeprotokoll Sitzung 31 (04.12.2026)
+
+- **Branch:** `claude/funny-ptolemy-gyi46v`, alles gepusht. `npm test` 178/178, `npm run typecheck` grün. Version in `package.json`: 0.2.0.
+- **Erledigt:**
+  - Veröffentlichung repariert (Tag vorab, Release als Entwurf, unvollständiges Release entfernen, dann freigeben). **0.2.0 ist vollständig veröffentlicht** (Lauf 47423321546): https://github.com/tjarksperling-ctrl/vertragsuebersicht-updates/releases/tag/v0.2.0
+  - **Test-Installer 0.1.0** neu gebaut: Lauf 47423900960, Download (am PC bei GitHub angemeldet): https://github.com/tjarksperling-ctrl/Real-Vertrags-bersicht-/actions/runs/47423900960/artifacts/15889842111 (bis 03.01.2027). Testanleitung siehe Fortschritt oben.
+  - Dem Nutzer erklärt: Zweck des Update-Tests, restliche Schritte bis zur Einführung, was die Microsoft-IDs sind, Copilot-Lizenzpflicht.
+  - **Plan M6 Einrichtungs- und Hilfe-Assistent** (`PLAN.md` 7.6) vom Nutzer bestätigt mit „weiter mit Mockups im nächsten Chat“.
+- **Offen beim Nutzer:** Update-Test 0.1.0 → 0.2.0 auf seinem Windows-PC (Ergebnis noch nicht gemeldet). In der Agentur: Microsoft-IDs (Anwendungs-ID, Verzeichnis-ID) heraussuchen und im Chat schicken, SharePoint-Ordner, zwei PCs, Copilot-Lizenzen.
+- **Als Nächstes (Phase 3 für M6): Mockups** als statisches HTML in `/mockups` im Stil von `mockups/style.css`, in `mockups/index.html` verlinken, Screenshots für den Nutzer (iPad) erzeugen:
+  1. Einrichtung Schritt 1 Willkommen + Schritt 2 „Mit Microsoft anmelden“
+  2. Einrichtung „Ihre Daten“ (automatisch eingetragen, änderbar) mit aufgeklappter „Erklärung“ (Text + Bild) und Feld „Frage an Copilot“
+  3. Einrichtung „Gemeinsamer Ordner“ (gefundener Vorschlag / nicht gefunden mit bebilderter Anleitung)
+  4. Einrichtung „KI (optional)“: Lizenz gefunden / keine Lizenz (Hinweis mit Bild, „Später“)
+  5. Einrichtung „Fertig“ (Einführung starten / Später)
+  6. Einführung mit Hervorhebung in der App (abgedunkelt, Sprechblase, Zurück/Weiter/Überspringen/Pausieren/Beenden, Fortschritt)
+  7. Einstellungen → „Hilfe“: Themenliste mit Suche, Thema mit Screenshot + „In der App zeigen“, Copilot-Fragefeld mit Antwort / Karte „Mit Copilot verbinden“
+  Danach STOPP und Freigabe; erst dann Umsetzung (M6 + drei gesperrte Funktionen → 0.3.0).
+- **Später:** Windows-Zertifikat, Mac, `UPDATES_TOKEN` vor Ablauf (ca. März 2027) erneuern.
+
+**Prompt für den nächsten Chat:**
+> Lies HANDOFF.md auf dem Branch claude/funny-ptolemy-gyi46v und arbeite nach CLAUDE.md und dem Übergabeprotokoll Sitzung 31. Übernimm zuerst den Stand dieses Branches in deinen Arbeitsbranch und prüfe mit `npm install && npm test && npm run typecheck`, dass alles grün ist. Frag mich zuerst per Auswahl-Rückfrage nach dem Ergebnis des Update-Tests (0.1.0 → 0.2.0) und behebe gemeldete Fehler. Baue dann die Mockups für den Einrichtungs- und Hilfe-Assistenten (M6) laut `PLAN.md` Punkt 7.6 und der Liste im Übergabeprotokoll Sitzung 31 (statisches HTML in `/mockups`, Stil wie die bestehenden Mockups, in `mockups/index.html` verlinkt) und zeig sie mir als Bilder, die ich auf dem iPad ansehen kann. Danach STOPP und Freigabe abwarten. Halte den Fortschritt laufend in HANDOFF.md fest und erstelle am Ende ein Übergabeprotokoll mit dem Prompt für den nächsten Chat.
