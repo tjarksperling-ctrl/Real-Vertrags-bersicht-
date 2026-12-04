@@ -30,6 +30,7 @@ Prüfen, dass unter *Mobile Anwendungen und Desktopanwendungen* `http://localhos
 |---|---|
 | Anmeldung | `User.Read`, `offline_access` |
 | Outlook-Versand | `Mail.Send`, `Mail.ReadWrite` (Entwurf in Outlook öffnen), `People.Read` (Kontaktvorschläge) |
+| Erinnerung im Outlook-Kalender (Aufgaben, ab 0.3.0) | `Calendars.ReadWrite` |
 | KI-Import: Unterlage kurz im eigenen OneDrive ablegen | `Files.ReadWrite` |
 | KI-Import: Copilot-Chat-API (laut Microsoft alle Pflicht) | `Sites.Read.All`, `Mail.Read`, `People.Read.All`, `OnlineMeetingTranscript.Read.All`, `Chat.Read`, `ChannelMessage.Read.All`, `ExternalItem.Read.All` |
 
@@ -44,6 +45,8 @@ Danach **Administratorzustimmung für „Agentur …“ erteilen** → **Ja**. I
 - Die Copilot-Chat-API ist bei Microsoft noch eine **Vorschau** (beta). Microsoft kann sie ändern; dann passt der nächste Update die App an.
 
 ## 5. In der App eintragen
+
+**Ab Version 0.3.0** können die zwei Nummern fest in die App eingebaut werden (`src/shared/microsoft/agentur.ts`): dann entfällt dieser Abschnitt, der Einrichtungs-Assistent meldet nur noch an. Ohne eingebaute Nummern zeigt der Assistent im Schritt „Anmelden“ die Eingabe als Notlösung, oder:
 
 1. App öffnen → **Einstellungen → Outlook**.
 2. Unter „Microsoft-Zugang der Agentur einrichten“ **Anwendungs-ID** und **Verzeichnis-ID** eintragen → **Übernehmen**.
