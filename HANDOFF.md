@@ -901,6 +901,7 @@ Konkret unübersichtlich:
 
 - **Branch:** `claude/funny-ptolemy-gyi46v`, alles committet und gepusht. Tests 216/216, Typprüfung, Build grün. Version noch 0.2.0.
 - **Erledigt:** Aufgaben 1–5 des Nachtauftrags.
+- **Neue Sitzung gestartet:** `session_01AQcgm7bazrVeM6UtUZKj12` („Vertragsübersicht – Nacht Sitzung 32 Teil 5“), gleicher Branch.
 - **Weiter in dieser Reihenfolge (Nacht-Regeln, Vorläufige Entscheidungen ab Nr. 24, Übergabe-Auslöser laut CLAUDE.md):**
   1. Aufgabe 6: `TESTS-AGENTUR.md` (Update 0.2.0 → 0.3.0, Anmeldung, Assistent, Outlook senden, Kalender-Erinnerung, KI-Import, zwei PCs im selben Ordner, offline/online, PDF; kurz, mit Häkchen und Ergebnisfeld je Punkt). In `ANLEITUNG-AGENTUR.md` wird schon darauf verwiesen; ggf. PDF neu erzeugen.
   2. Aufgabe 7: Workflow-Actions auf Node-24-Versionen (`actions/checkout`, `setup-node`, `upload-artifact`), Version 0.3.0 in `package.json`/`package-lock.json`, Installer per Commit mit `[bauen]`, Lauf prüfen (`gh api repos/tjarksperling-ctrl/Real-Vertrags-bersicht-/actions/runs`).
