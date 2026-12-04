@@ -129,6 +129,12 @@ Felder je Bereich (Beträge intern als **ganze Cent**, nie Kommazahlen):
 3. Aktuell/Neu-Vergleich + Sync-Schalter + Vorteile
 4. PDF-Export
 5. Zusatzfunktionen: Mehrbenutzer, Dateien, KI, Outlook, Aufgaben, Schnellstart, Updates, Mac
+6. **Einrichtungs- und Hilfe-Assistent (M6, Entwurf Sitzung 31 – Freigabe offen)**, zusammen mit den drei gesperrten Funktionen → Version 0.3.0 vor dem Agentur-Test
+   - **A Einrichtung beim ersten Start** (Schritt für Schritt, läuft auch ohne KI): Willkommen → „Mit Microsoft anmelden“ (Microsoft-IDs fest eingebaut, Eingabefeld nur als Notlösung) → App liest Name, E-Mail, Agentur und Outlook-Konto über Microsoft selbst aus und trägt sie als Vorschlag ein (änderbar) → gemeinsamer Ordner: App sucht per OneDrive synchronisierte SharePoint-Ordner auf dem PC und schlägt sie vor, sonst bebilderte Anleitung → KI (optional): „Copilot prüfen“ testet die Lizenz selbst; ohne Lizenz bebilderter Hinweis, später nachholbar → Standards (Vorschlag übernehmen) → Fertig: „Einführung starten“ oder „Später“. Jeder Schritt hat „Erklärung“ (Text + Bild); mit Copilot zusätzlich „Frage zu diesem Schritt“.
+   - **B Einführung** mit Hervorhebung in der echten App (Rest abgedunkelt): ca. 12 Schritte (Kunde anlegen, Aktuell/Neu, Bereiche, Untergruppen/Verträge, Drag & Drop, Sync, Vorteile, PDF, Outlook, Aufgaben, Desktop-Datei, gemeinsamer Ordner). Knöpfe Zurück/Weiter/Überspringen/Pausieren/Beenden; Fortschritt bleibt gespeichert.
+   - **C Einstellungen → „Hilfe“**: alle Funktionen als Themen mit Screenshots und Suche, „In der App zeigen“ (einzelner Einführungsschritt), „Einführung fortsetzen/neu starten“; Fragefeld an Copilot, wenn verbunden, sonst Karte „Mit Copilot verbinden“ + bebilderte Lizenz-Erklärung.
+   - **Technik:** Hilfetexte als reine Daten in `src/shared/hilfe/` (eine Quelle für Einrichtung, Einführung, Hilfe und Copilot-Kontext). Copilot bekommt nur Hilfetexte und die Frage, nie Kundendaten. Screenshots automatisch aus `npm run screenshots`. Keine neue Abhängigkeit.
+   - **Lizenz (geprüft 12/2026):** Die Copilot-Schnittstelle für Apps verlangt je Person die Zusatzlizenz „Microsoft 365 Copilot“; das kostenlose Copilot Chat reicht nicht. Ein gemeinsamer Agentur-Zugang (Azure) bleibt später nachrüstbar.
 
 ## 8. Hinweise / Voraussetzungen
 - **Code-Signatur:** Für Windows (ohne SmartScreen-Warnung) ist ein Signaturzertifikat nötig, ca. 200–400 €/Jahr. Für Mac braucht es ein Apple-Developer-Konto (99 $/Jahr) zur Beglaubigung. Ohne Signatur funktioniert die App, zeigt aber Warnungen.
