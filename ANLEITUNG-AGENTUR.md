@@ -45,7 +45,7 @@ Genaue Schritte mit allen Feldern: `ANLEITUNG-MICROSOFT.md`, Abschnitte 1–3. K
 - [ ] Beide PCs mit Windows 10/11, Internet, eigenem Agentur-Konto (E-Mail + Passwort griffbereit, ggf. Handy für die Bestätigung).
 - [ ] Download-Link (öffentlich, ohne GitHub-Anmeldung): <https://github.com/tjarksperling-ctrl/vertragsuebersicht-updates/releases/latest>
 - [ ] Ein Beispiel-PDF eines Versicherungsscheins (für den Test „Mit Unterlagen“, nur mit Copilot-Lizenz).
-- [ ] Diese Anleitung und `TESTS-AGENTUR.md` ausgedruckt.
+- [ ] Diese Anleitung und `TESTS-AGENTUR.pdf` (zweimal) ausgedruckt.
 
 ---
 
