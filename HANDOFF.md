@@ -996,3 +996,9 @@ Konkret unübersichtlich:
 - **Runde 5:** Microsoft-IDs kommen **am Montag vor Ort** (Eingabe im Assistenten, Schritt „anmelden-ids“; danach bei Bedarf fest in `src/shared/microsoft/agentur.ts` und 0.3.1). In der Agentur hat **jemand Microsoft 365 Copilot** → Lizenzerkennung Montag prüfen. KI-Konto bleibt **je Benutzer**. **0.3.0 freigegeben und per `[veroeffentlichen]` veröffentlicht.**
 - Stand: Tests 218/218, Typprüfung, Build grün.
 - **Nächster Schritt:** Montag (07.12.) Tests und Einrichtung in der Agentur nach `ANLEITUNG-AGENTUR.md` / `TESTS-AGENTUR.md`.
+
+## Sitzung 33 – Nachtrag: Heft für Montag (05.12.2026)
+
+- **Neues Heft `montag/`** (je .md + .pdf, alles zusammen `MONTAG-KOMPLETT.pdf`, 20 Seiten): `0-UEBERSICHT` (Fahrplan, Begriffe einfach erklärt, Mitbringliste) → `1-VORBEREITUNG` (Admin, Lizenzen, App-Registrierung, IDs, Clientflows, 14 Rechte, SharePoint-Ordner) → `2-EINRICHTUNG-JE-PC` (ein Blatt je PC: OneDrive-Ordner, Installation, Assistent mit ID-Eingabe) → `3-TESTS` (gemeinsam arbeiten, offline, PDF, Outlook, Kalender, Copilot, Hilfe, Update) → `4-ABSCHLUSS` (Aufräumen, weitere PCs, „fertig“-Kriterien, was an den Entwickler geht) → `5-HILFE-BEI-PROBLEMEN`. `ANLEITUNG-AGENTUR.md`/`TESTS-AGENTUR.md` verweisen nur noch darauf, alte PDFs entfernt. PDF-Werkzeug: jede `#`-Liste beginnt auf neuer Seite.
+- **Lücke behoben:** Falsch eingetippte Anwendungs-/Verzeichnis-ID ließ sich nicht mehr korrigieren. Jetzt: im Assistenten unter einer Anmelde-Fehlermeldung „Nummern prüfen / ändern …“, unter Einstellungen → Outlook „Anwendungs-ID / Verzeichnis-ID ändern …“ (vorbelegt, Abbrechen; nach Übernehmen wird abgemeldet). Nur, wenn die IDs nicht fest eingebaut sind. In Electron geprüft.
+- **Version 0.3.1** (package.json), Heft verweist auf `Setup-0.3.1.exe`. Tests 218/218, Typprüfung, Build grün.

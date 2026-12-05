@@ -52,6 +52,8 @@ export function Einrichtung({ ablage, onFertig, onSpaeter }: { ablage: AblageSta
   const [konto, setKonto] = useState<MsKonto | null>(null);
   const [anmeldung, setAnmeldung] = useState<'aus' | 'laeuft'>('aus');
   const [fehler, setFehler] = useState<string | null>(null);
+  /** Eingetragene Anwendungs-/Verzeichnis-ID korrigieren (z. B. Tippfehler → AADSTS700016). */
+  const [zugangAendern, setZugangAendern] = useState(false);
   const [lizenz, setLizenz] = useState<boolean | null>(null);
   /** Lizenzprüfung fehlgeschlagen (z. B. offline) – dann ohne KI weiter, später unter Einstellungen → Hilfe nachholen. */
   const [lizenzFehler, setLizenzFehler] = useState<string | null>(null);
@@ -172,7 +174,7 @@ export function Einrichtung({ ablage, onFertig, onSpaeter }: { ablage: AblageSta
     );
   } else if (schritt === 'anmelden') {
     fussInfo = 'Ohne Anmeldung geht es auch: dann ohne Outlook, Kalender und KI.';
-    const ohneZugang = !!konto && !konto.eingerichtet;
+    const ohneZugang = !!konto && (!konto.eingerichtet || (zugangAendern && !konto.fest));
     inhalt = (
       <>
         <h3 className="ew-h">Mit Microsoft anmelden</h3>
@@ -202,11 +204,24 @@ export function Einrichtung({ ablage, onFertig, onSpaeter }: { ablage: AblageSta
         {fehler && (
           <div className="ew-warn">
             <Sym n="info" /> {fehler}
+            {konto?.eingerichtet && !konto.fest && !zugangAendern && (
+              <button type="button" className="btn ghost klein" onClick={() => setZugangAendern(true)}>
+                Nummern prüfen / ändern …
+              </button>
+            )}
           </div>
         )}
         {ohneZugang ? (
           <div className="ew-not">
-            <ZugangBox onFertig={() => void window.api.msKonto().then(setKonto)} />
+            <ZugangBox
+              onAbbrechen={konto?.eingerichtet ? () => setZugangAendern(false) : undefined}
+              onFertig={async () => {
+                if (konto?.eingerichtet) await window.api.msAbmelden(); // korrigierte Nummern: alte Anmeldung verwerfen
+                setZugangAendern(false);
+                setFehler(null);
+                setKonto(await window.api.msKonto());
+              }}
+            />
           </div>
         ) : konto?.fest ? (
           <div className="ew-ok">

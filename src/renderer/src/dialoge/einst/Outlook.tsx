@@ -21,6 +21,7 @@ const datum = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('de-DE',
 export function MsKontoBox({ konto, setKonto }: { konto: MsKonto | null; setKonto: (k: MsKonto) => void }) {
   const [laeuft, setLaeuft] = useState(false);
   const [fehler, setFehler] = useState<string | null>(null);
+  const [aendern, setAendern] = useState(false);
   const anmelden = async () => {
     setLaeuft(true);
     setFehler(null);
@@ -31,6 +32,18 @@ export function MsKontoBox({ konto, setKonto }: { konto: MsKonto | null; setKont
   };
   if (!konto) return <div className="ex-box es-konto">…</div>;
   if (!konto.eingerichtet) return <ZugangBox onFertig={() => void window.api.msKonto().then(setKonto)} />;
+  if (aendern)
+    return (
+      <ZugangBox
+        onAbbrechen={() => setAendern(false)}
+        onFertig={async () => {
+          // Andere Nummern = andere App bei Microsoft: alte Anmeldung verwerfen.
+          await window.api.msAbmelden();
+          setAendern(false);
+          setKonto(await window.api.msKonto());
+        }}
+      />
+    );
   return (
     <>
       <div className="ex-box es-konto">
@@ -85,14 +98,24 @@ export function MsKontoBox({ konto, setKonto }: { konto: MsKonto | null; setKont
         )}
       </div>
       {fehler && <p className="kk-lead klein es-fehler">{fehler}</p>}
+      {!konto.fest && (
+        <button type="button" className="btn ghost klein" onClick={() => setAendern(true)}>
+          Anwendungs-ID / Verzeichnis-ID ändern …
+        </button>
+      )}
     </>
   );
 }
 
 /** Einmalig: Anwendungs-ID + Verzeichnis-ID der App-Registrierung (Entra ID) eintragen. */
-export function ZugangBox({ onFertig }: { onFertig: () => void }) {
+export function ZugangBox({ onFertig, onAbbrechen }: { onFertig: () => void; onAbbrechen?: (() => void) | undefined }) {
   const [z, setZ] = useState<MsZugang>({ clientId: '', tenantId: '' });
   const [fehler, setFehler] = useState<string | null>(null);
+  // Korrigieren: bisher eingetragene Nummern vorbelegen (z. B. nach einem Tippfehler).
+  const korrigieren = !!onAbbrechen;
+  useEffect(() => {
+    if (korrigieren) void window.api.msZugang().then((alt) => alt && setZ(alt));
+  }, [korrigieren]);
   return (
     <div className="ex-box es-vorlage es-zugang">
       <div className="es-konto-t">
@@ -110,6 +133,11 @@ export function ZugangBox({ onFertig }: { onFertig: () => void }) {
       <div className="es-platz">
         {fehler && <span className="es-fehler">{fehler}</span>}
         <span className="spacer" />
+        {onAbbrechen && (
+          <button type="button" className="btn ghost" onClick={onAbbrechen}>
+            Abbrechen
+          </button>
+        )}
         <button
           type="button"
           className="btn primary"

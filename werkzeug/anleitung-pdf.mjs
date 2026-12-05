@@ -1,5 +1,5 @@
 // Druckfassung einer Anleitung (große Schrift, Bilder, Häkchen-Kästchen) als PDF.
-// Aufruf: node werkzeug/anleitung-pdf.mjs [ANLEITUNG-AGENTUR.md] [ANLEITUNG-AGENTUR.pdf]
+// Aufruf: node werkzeug/anleitung-pdf.mjs montag/0-UEBERSICHT.md [Ziel.pdf]  (Heft für Montag: montag/*.md)
 // Versteht nur das, was die Anleitungen nutzen: Überschriften, Absätze, Listen, „- [ ]“, Bilder, Tabellen, **fett**, `code`, Links.
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -84,8 +84,10 @@ const seite = `<!doctype html><html lang="de"><head><meta charset="utf-8"><style
   @page { size: A4; margin: 16mm 16mm 18mm; }
   body { font: 13pt/1.45 -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #1d1d1f; }
   h1 { font-size: 24pt; margin: 0 0 6pt; letter-spacing: -0.02em; }
+  h1 ~ h1 { break-before: page; } /* mehrere Listen in einer Datei: jede beginnt auf neuer Seite */
   h2 { font-size: 19pt; margin: 22pt 0 6pt; padding-bottom: 4pt; border-bottom: 2px solid #1d1d1f; }
   h2.teil { break-before: page; }
+  h2 { break-after: avoid; }
   h3 { font-size: 15pt; margin: 16pt 0 4pt; color: #0a5ac2; break-after: avoid; }
   p { margin: 4pt 0; }
   ul { margin: 4pt 0 8pt; padding-left: 18pt; }
