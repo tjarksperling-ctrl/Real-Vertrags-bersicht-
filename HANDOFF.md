@@ -985,3 +985,14 @@ Konkret unübersichtlich:
 **Prompt für den nächsten Chat:**
 > Lies HANDOFF.md auf dem Branch claude/funny-ptolemy-gyi46v und arbeite nach CLAUDE.md und dem „Übergabeprotokoll Sitzung 32 (Teil 6)“. Prüfe mit `npm install && npm test && npm run typecheck && npm run build`, dass alles grün ist. Frag mich zuerst nach dem Ergebnis des Update-Tests 0.1.0 → 0.2.0 und geh dann die „Freigabeliste für den 05.12.2026“ per Auswahl-Rückfragen (max. 4 je Runde) mit mir durch. Veröffentliche 0.3.0 erst nach meiner Freigabe.
 - Neue Sitzung (Freigabe, Sitzung 33): `session_01AQcgmA1TFRKELHfAJB9f5B`, gleicher Branch; geplante Aufgabe `trig_01UXPvvRGAkpPNyx34LFKagS` gelöscht.
+
+## Übergabeprotokoll Sitzung 33 – Freigabe (05.12.2026)
+
+- **Update-Test 0.1.0 → 0.2.0:** noch nicht getestet (offen, am besten mit 0.2.0 → 0.3.0 am Montag nachholen).
+- **Runde 1 (Bilder):** Einrichtungs-Assistent, Einführung, Hilfe, drei Funktionen – alle **freigegeben**.
+- **Runde 2 (Einrichtung):** Entscheidungen 1, 2, 4, 5, 11, 14, 26 freigegeben; kein Schritt „Standards“; Kurzname „Vorname N.“. **Geändert:** „Später einrichten“ → Assistent erscheint beim nächsten Start erneut (bis abgeschlossen); wer schon fertig war und ihn über Einstellungen öffnet, bleibt fertig (`einrichtungNach` in `src/shared/hilfe/einrichtung.ts`, Test ergänzt).
+- **Runde 3 (Einführung/Hilfe):** Beispielkunde ok, schematische Microsoft-Bilder bleiben, Rest (3, 6, 12, 13, 15, 16, 27) freigegeben.
+- **Runde 4 (Kalender/KI/Diagnose):** 9:00–9:15, Häkchen vorbelegt, Rest (7–10, 17–20) freigegeben.
+- **Runde 5:** Microsoft-IDs kommen **am Montag vor Ort** (Eingabe im Assistenten, Schritt „anmelden-ids“; danach bei Bedarf fest in `src/shared/microsoft/agentur.ts` und 0.3.1). In der Agentur hat **jemand Microsoft 365 Copilot** → Lizenzerkennung Montag prüfen. KI-Konto bleibt **je Benutzer**. **0.3.0 freigegeben und per `[veroeffentlichen]` veröffentlicht.**
+- Stand: Tests 218/218, Typprüfung, Build grün.
+- **Nächster Schritt:** Montag (07.12.) Tests und Einrichtung in der Agentur nach `ANLEITUNG-AGENTUR.md` / `TESTS-AGENTUR.md`.

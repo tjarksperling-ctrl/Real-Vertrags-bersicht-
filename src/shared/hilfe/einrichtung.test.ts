@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { datenAusMicrosoft, hatCopilotLizenz, kurzname, naechsterSchritt, oneDriveArt, ordnerSortieren, vorigerSchritt, KI_OHNE_LIZENZ, kiStartMoeglich } from './einrichtung';
+import { datenAusMicrosoft, hatCopilotLizenz, kurzname, naechsterSchritt, oneDriveArt, ordnerSortieren, vorigerSchritt, KI_OHNE_LIZENZ, kiStartMoeglich, einrichtungNach } from './einrichtung';
 
 describe('Einrichtung', () => {
   it('ohne Anmeldung wird „Copilot“ übersprungen', () => {
@@ -62,5 +62,17 @@ describe('Mit Unterlagen ohne Lizenz', () => {
     expect(kiStartMoeglich(undefined)).toBe(true);
     expect(kiStartMoeglich(false)).toBe(false);
     expect(KI_OHNE_LIZENZ).toMatch(/Microsoft 365 Copilot/);
+  });
+});
+
+describe('einrichtungNach', () => {
+  it('„Später einrichten“ lässt den Assistenten offen (nächster Start zeigt ihn erneut)', () => {
+    expect(einrichtungNach(undefined, null)).toEqual({ fertig: false, mitCopilot: false });
+    expect(einrichtungNach({ fertig: false, mitCopilot: true }, null)).toEqual({ fertig: false, mitCopilot: true });
+    // schon einmal abgeschlossen, über Einstellungen erneut geöffnet: „Später“ setzt nicht zurück
+    expect(einrichtungNach({ fertig: true, mitCopilot: false }, null)).toEqual({ fertig: true, mitCopilot: false });
+  });
+  it('Abschluss markiert fertig und übernimmt Copilot-Wahl', () => {
+    expect(einrichtungNach(undefined, { mitCopilot: true })).toEqual({ fertig: true, mitCopilot: true });
   });
 });

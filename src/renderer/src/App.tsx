@@ -1,5 +1,5 @@
 /** App-Rahmen: Seitenleiste + Start / Kundenakte / Editor, Dialoge, globale Tastenkürzel, Befehle aus Datei-Fenstern. */
-import { KI_OHNE_LIZENZ, kiStartMoeglich } from '../../shared/hilfe/einrichtung';
+import { KI_OHNE_LIZENZ, einrichtungNach, kiStartMoeglich } from '../../shared/hilfe/einrichtung';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as Y from 'yjs';
 import {
@@ -271,7 +271,7 @@ function Oberflaeche({ speicher, info, gespeichert, setGespeichert }: { speicher
 
   const einrichtungFertig = async (r: EinrichtungErgebnis | null) => {
     const teil: Partial<Einstellungen> = {
-      einrichtung: { fertig: true, mitCopilot: r?.mitCopilot ?? false },
+      einrichtung: einrichtungNach(gespeichert.einstellungen.einrichtung, r ? { mitCopilot: !!r.mitCopilot } : null),
       ...(r?.einfuehrung ? { tour: tourStarten(TOUR_NEU, true) } : {}),
     };
     const g = { ...gespeichert, einstellungen: { ...gespeichert.einstellungen, ...teil } };

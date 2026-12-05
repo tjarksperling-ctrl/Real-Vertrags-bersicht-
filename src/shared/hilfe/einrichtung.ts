@@ -54,7 +54,7 @@ export const SCHRITT_HILFE: Record<EinrichtungSchritt, { erklaerung: string; cop
 };
 
 export interface EinrichtungStand {
-  /** Einmal abgeschlossen (oder „Später einrichten“) – danach nicht mehr automatisch zeigen. */
+  /** Einmal abgeschlossen – danach nicht mehr automatisch zeigen. „Später einrichten“ zählt nicht (erscheint beim nächsten Start wieder). */
   fertig: boolean;
   /** „Mit Copilot-Hilfe einrichten“ gewählt. */
   mitCopilot: boolean;
@@ -70,6 +70,12 @@ export function kiStartMoeglich(lizenz: boolean | null | undefined): boolean {
 }
 
 export const EINRICHTUNG_NEU: EinrichtungStand = { fertig: false, mitCopilot: false };
+
+/** Stand nach dem Assistenten: `null` = „Später einrichten“ → Stand unverändert (nie abgeschlossen ⇒ erscheint beim nächsten Start erneut). */
+export function einrichtungNach(alt: EinrichtungStand | undefined, ergebnis: { mitCopilot: boolean } | null): EinrichtungStand {
+  if (!ergebnis) return { ...(alt ?? EINRICHTUNG_NEU) };
+  return { fertig: true, mitCopilot: ergebnis.mitCopilot };
+}
 
 /** Nächster Schritt: ohne Anmeldung entfällt „Copilot“. */
 export function naechsterSchritt(s: EinrichtungSchritt, angemeldet: boolean): EinrichtungSchritt {
