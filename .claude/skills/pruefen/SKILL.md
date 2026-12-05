@@ -1,78 +1,105 @@
 ---
 name: pruefen
-description: Abschlussprüfung der eigenen Arbeit an der Vertragsübersicht-App, bevor eine Sitzung, ein Meilenstein oder ein Nacht-Auftrag als fertig gemeldet wird. Prüft Auftrag gegen Ergebnis (Abdeckungsmatrix mit Belegen), Fachregeln aus CLAUDE.md, Verdrahtung, Tests/Typprüfung/Build, Screenshots und die Wahrheit der Angaben in HANDOFF.md. Verwenden bei „/pruefen“, „prüf deine Arbeit“, „Selbstprüfung“, „ist alles fertig?“ und immer vor einem STOPP mit Freigabeliste.
+description: Abschlussprüfung der Arbeit an der Vertragsübersicht-App – startet, wenn der Nutzer „#überprüfen“ (auch #ueberpruefen, #prüfen) schreibt, sowie vor jedem STOPP, jeder Fertigmeldung und jeder Freigabeliste. Prüft Auftrag gegen Ergebnis mit Belegen, Fachregeln, Verdrahtung, Tests/Build, Screenshots und die Wahrheit von HANDOFF.md – und behebt Gefundenes sofort, bis nichts mehr offen ist.
 ---
 
-# /pruefen – Abschlussprüfung
+# #überprüfen – Abschlussprüfung mit sofortiger Behebung
 
-Ziel: Der Nutzer bekommt **keine Lücke und keinen Fehler** gemeldet, den Claude selbst hätte finden können.
-Grundsatz: **Ohne Beleg gilt nichts als erledigt.** Ein Beleg ist eine Fundstelle (`datei:zeile`), ein Testname, ein Screenshot oder eine Befehlsausgabe aus *dieser* Prüfung, nicht aus der Erinnerung.
+**Ziel:** Beim Nutzer kommt keine Lücke und kein Fehler an, den Claude selbst hätte finden und beheben können.
+**Grundsätze**
+1. **Ohne Beleg gilt nichts als erledigt.** Beleg = Fundstelle `datei:zeile`, Testname, Screenshot oder Befehlsausgabe *aus dieser Prüfung*, nie aus der Erinnerung oder aus HANDOFF.md.
+2. **Gefundenes wird sofort behoben** (Wunsch des Nutzers, 05.12.2026): Fehler, Lücken, fehlende Teile, Tests, Doku, falsche Angaben. Nicht nur melden. Danach erneut prüfen. Ausnahmen stehen in Schritt 7.
+3. **Ehrlich berichten:** Was nicht prüfbar war, steht im Bericht. Nie „alles fertig“, solange etwas offen ist.
 
-Argumente (optional): `$ARGUMENTS`, z. B. `--seit <commit>` (Stand vor der Sitzung), `schnell` (ohne Build), oder eine Auftragsquelle („Auftrag für die Nacht – Sitzung 32“).
+Text nach `#überprüfen` grenzt den Umfang ein (z. B. „#überprüfen nur PDF“, „#überprüfen seit gestern“). `$ARGUMENTS` kann `--seit <commit>` oder einen Auftragstitel enthalten.
 
-## Schritt 0 – Rahmen festlegen (1 Minute)
-1. Branch und Basis: `git rev-parse --abbrev-ref HEAD`. Basis = Commit vor Beginn der geprüften Arbeit. Ist sie nicht genannt, nimm den Vorgänger des ersten Commits dieser Sitzung (`<erster-commit>^`, aus `git log --oneline`) oder das letzte Übergabeprotokoll. Bei flachem Klon vorher `git fetch --depth=200 origin <branch>`.
-2. **Auftragsquelle(n)** bestimmen, in dieser Reihenfolge:
-   - die Nachricht(en) des Nutzers in dieser Sitzung,
-   - der in HANDOFF.md genannte Auftrag („Auftrag für …“, „Als Nächstes“, „Weiter in dieser Reihenfolge“, „Prompt für den nächsten Chat“),
-   - `PLAN.md` für den betroffenen Meilenstein, freigegebene Mockups in `mockups/` für die betroffenen Seiten.
+---
 
-## Schritt 1 – Automatische Prüfung
+## Schritt 0 – Arbeitsplatz (2 Minuten)
+1. **Repo:** `tjarksperling-ctrl/Real-Vertrags-bersicht-`. Ist es nicht in der Sitzung: `add_repo` und klonen.
+2. **Arbeitsbranch:** der Branch aus dem neuesten „Prompt für den nächsten Chat“ in HANDOFF.md. Im Zweifel der neueste `claude/*`-Branch (`git ls-remote --heads origin`, Commit-Datum). Auschecken mit genügend Verlauf: `git fetch --depth=300 origin <branch>`.
+3. **Andere Sitzung aktiv?** `list_sessions` (mine): Läuft gerade eine Sitzung „Vertragsübersicht …“ auf demselben Branch (Status working), dann **nicht gleichzeitig ändern**. Per Auswahl-Rückfrage klären: „Nach deren Ende prüfen und beheben“ / „Jetzt nur prüfen, Behebung danach“ / „Trotzdem jetzt (Risiko Konflikte)“.
+4. **Werkzeug vorhanden?** Fehlt `werkzeug/pruefen.mjs`: `git fetch origin claude/pruefwerkzeug && git merge --no-edit origin/claude/pruefwerkzeug`. Das bringt nur Werkzeug-Dateien, Tests und eine Zeile in CLAUDE.md mit. Bei einem Konflikt in CLAUDE.md beide Fassungen behalten.
+5. **Abhängigkeiten:** `npm ci`. Scheitert der Electron-Download: `ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm ci`. Dann gehen keine Screenshots, das kommt in den Bericht.
+
+## Schritt 1 – Umfang festlegen
+- **Basis** (Stand vor der zu prüfenden Arbeit): Das Skript nimmt automatisch die letzte Prüfmarke `<!-- pruefung: bis=<commit> -->` aus HANDOFF.md. Gibt es keine, wähle den Commit vor der ersten Sitzung seit der letzten Freigabe durch den Nutzer (`git log --format='%h %ci %s'`, HANDOFF-Überschriften „Freigabe“, „Übergabeprotokoll“). Ist das unklar: per Auswahl-Rückfrage mit 2–3 konkreten Vorschlägen (Datum + Commit-Titel).
+- **Auftragsquellen:** (a) Nachrichten des Nutzers in dieser Sitzung, (b) Auftrag/„Weiter“/„Als Nächstes“/„Prompt für den nächsten Chat“ in HANDOFF.md seit der Basis, (c) `PLAN.md` des Meilensteins, (d) freigegebene Mockups (`mockups/`, `mockups/bilder/`), (e) Freigabe-Rückmeldungen des Nutzers in HANDOFF.md.
+
+## Schritt 2 – Automatische Prüfung
 ```
-node werkzeug/pruefen.mjs --seit <basis>
+node werkzeug/pruefen.mjs [--seit <basis>] [--auftrag "<Überschrift>"]
+node --test werkzeug/
 ```
-(`--schnell` ohne Build, `--ohne-befehle` nur statisch, `--json` maschinenlesbar.) Bericht: `out/pruefung/bericht.md`.
-- **❌ Fehler**: beheben, dann Skript erneut laufen lassen. Erst weiter, wenn es 0 Fehler meldet.
-- **⚠️ Warnung**: jede einzeln bewerten: beheben **oder** in einem Satz begründen, warum sie hier in Ordnung ist (die Begründung kommt in den Bericht). Nie pauschal „Warnungen sind unkritisch“.
-- Begründete Ausnahme direkt an der Fundstelle markieren: Kommentar `// pruefen: ok <Grund>` in derselben Zeile oder der Zeile darüber. Nur mit echtem Grund, nie um eine Warnung loszuwerden.
-- Die Heuristiken können sich irren. Ein Fehlalarm ist kein Grund, das Skript stillschweigend zu ändern. Notiere ihn im Bericht unter „Prüfwerkzeug verbessern“.
+Bericht: `out/pruefung/bericht.md`, Matrix-Gerüst: `out/pruefung/matrix.md`. Im Bericht stehen Gruppe A Grundlagen (Tests, Typprüfung, Build, Schutz-Tests), B Git & Übergabe, C Verdrahtung, D Fachregeln, E Änderungen seit Basis, F Auftrag.
+- **❌** sofort beheben (Schritt 7).
+- **⚠️** jede einzeln bewerten. Ist es ein echtes Problem, sofort beheben. Ist es keins, an der Fundstelle `// pruefen: ok <Grund>` setzen (nur Gruppe D) oder im Bericht in einem Satz begründen. Nie pauschal wegerklären.
+- **Fehlalarm des Werkzeugs:** nicht still hinnehmen. `werkzeug/pruefen.mjs` verbessern und dazu einen Fall in `werkzeug/pruefen.test.mjs` ergänzen. Diese Änderung zusätzlich auf Branch `claude/pruefwerkzeug` bringen (cherry-pick), damit das Werkzeug überall gleich bleibt.
 
-## Schritt 2 – Abdeckungsmatrix (Kern der Prüfung)
-Zerlege jede Auftragsquelle in **atomare Anforderungen**: ein Satz, eine prüfbare Sache. Aufzählungen mit „und“ werden getrennt. Auch Nebensätze zählen („auch später erreichbar über …“, „ohne Lizenz verständlicher Hinweis“, „Fortschritt gespeichert“).
-Dann für **jede** Zeile:
+## Schritt 3 – Abdeckungsmatrix (Kern)
+Grundlage ist `out/pruefung/matrix.md`. Ergänze die Punkte aus dem Chat und aus allen weiteren Quellen von Schritt 1. **Atomar zerlegen:** ein Satz, eine prüfbare Sache. Nebensätze zählen mit („auch später erreichbar über …“, „ohne Lizenz verständlicher Hinweis“, „Fortschritt bleibt gespeichert“).
 
-| # | Anforderung (Quelle) | Status | Beleg | Lücke / Rest |
-|---|---|---|---|---|
-| 1 | … (HANDOFF „Auftrag …“ 2.3) | ✅ erledigt / 🟡 teilweise / ❌ offen / ⏸ bewusst verschoben | `src/…:123`, Test „…“, `mockups/bilder/…png` | … |
+| # | Q | Anforderung | Status | Beleg | Lücke / Rest |
+|---|---|---|---|---|---|
+| 2.1 | Q1 | Einrichtung auch später über Einstellungen erreichbar | ✅ | `src/renderer/src/dialoge/einst/Hilfe.tsx:88` Knopf → `App.tsx:240` | – |
 
-Regeln:
-- Beleg selbst nachsehen (Datei öffnen, grep, Test laufen lassen). Für Oberflächen-Abläufe: Ist die Funktion **erreichbar** (Knopf/Menü vorhanden → Handler → `window.api…` → IPC → Hauptprozess)? Eine Funktion, die nur in `src/shared` oder `src/main` existiert, ist 🟡, nicht ✅.
-- ⏸ nur mit Verweis auf eine Notiz in HANDOFF.md, die den Grund nennt (z. B. „braucht echtes Microsoft-Konto“).
-- Jede „Vorläufige Entscheidung“ in HANDOFF.md, die eine Anforderung abwandelt, wird bei der Anforderung genannt.
+Status: ✅ erledigt · 🟡 teilweise · ❌ offen · ⏸ bewusst verschoben (nur mit HANDOFF-Verweis und Grund).
+- **Erreichbarkeit:** Eine Funktion ist erst dann ✅, wenn die ganze Kette steht: Knopf/Menü → Handler → `window.api…` → IPC → Hauptprozess → Rückmeldung an den Nutzer, auch im Fehlerfall. Existiert sie nur in `src/shared` oder `src/main`, ist sie 🟡.
+- **Demo-Modus:** Neue Abläufe müssen mit `VTUE_DEMO=1` und den `VTUE_MS_DEMO*`-Schaltern vorführbar sein, mit und ohne Copilot-Lizenz.
+- **Vorläufige Entscheidungen**, die eine Anforderung abwandeln, bei der Anforderung nennen.
 
-## Schritt 3 – Fachregeln (CLAUDE.md)
-Gehe die Liste „Fachregeln (verbindlich)“ durch. Für jede Regel, die der Diff berührt: kurz prüfen und Beleg nennen. Besonders:
-- Beträge in ganzen Cent, `null` = leer; Rundung nur in `src/shared/rechnen` (Warnung „Rechenlogik“ aus Schritt 1 einbeziehen).
-- „Einmalig“ nie in Monatssummen; Ersparnis nur, wenn „Ersparnis anzeigen“ an ist (App **und** PDF).
-- Sync Aktuell → Neu: in Neu Gelöschtes nicht wieder anlegen; Schalter aus = nichts rückwirkend.
-- Datenschutz: Copilot-Hilfe bekommt nie Kundendaten; vor KI-Import wird der Name entfernt; Unterlagen werden nicht gespeichert. Den **tatsächlichen Datenweg** bis zum `fetch`/Graph-Aufruf lesen, nicht nur die Funktionsnamen.
-- UI-Texte deutsch, verständlich für unerfahrene Nutzer, Fehlermeldungen mit nächstem Schritt.
+## Schritt 4 – Fachregeln (CLAUDE.md) gegen den Diff
+Jede Regel aus „Fachregeln (verbindlich)“, die der Diff berührt, mit Beleg prüfen. Die Schutz-Tests decken einiges ab:
+- `src/shared/rechnen/invarianten.test.ts`: Summen, Rundung, Einmalbeträge, abgewählte Bereiche, Sync an/aus, in Neu Gelöschtes, eigene Werte in Neu.
+- `src/main/copilot.datenschutz.test.ts`: kein Kundenname, keine Beträge oder E-Mails an Copilot, Unterlagen werden gelöscht, keine Websuche.
 
-## Schritt 4 – Diff lesen (nicht überfliegen)
-`git diff <basis>...HEAD -- src werkzeug .github` vollständig lesen. Je Datei auf Folgendes achten:
-- Fehlerpfade: Was passiert offline, ohne Anmeldung, ohne Copilot-Lizenz, bei leerer Liste, bei abgebrochenem Dialog, bei Fehlern von Graph (401/403/429/Timeout)?
-- Demo-Modus (`VTUE_DEMO`, `VTUE_MS_DEMO*`): Ist der neue Ablauf ohne Microsoft vorführbar?
-- Zustand: Wird Gespeichertes beim nächsten Start korrekt und robust geladen (alte Daten ohne neues Feld)?
-- Windows-Besonderheiten: Pfade, Dateinamen mit Umlauten, OneDrive-Ordner.
-- Doppelte Logik, toter Code, vergessene Platzhalter, auskommentierte Blöcke.
-Bei Bedarf zusätzlich die Skill `code-review` auf den Diff anwenden.
+Kommt ein **neuer Datenweg** dazu (z. B. eine neue Graph- oder Copilot-Anfrage, ein neues Feld in einem Auftrag), den Schutz-Test **erweitern**. Ebenso bei **neuer Rechenlogik** die Invarianten erweitern. Von Hand prüfen:
+- PDF: nur Kopfzeile, Ersparnis nur bei „Ersparnis anzeigen“ an, „Beide“ = Aktuell, dann Neu, Bemerkung vollständig.
+- Einmalbeträge nur anzeigen, wenn > 0. SPAR ohne „Stand vom“ und ohne %.
+- UI-Texte deutsch und für unerfahrene Nutzer verständlich. Jede Fehlermeldung nennt den nächsten Schritt.
 
-## Schritt 5 – Sehen statt glauben
-Für jeden neuen oder geänderten Ablauf in der Oberfläche: `npm run screenshots` (bzw. den passenden Schritt) und die erzeugten PNGs **mit dem Read-Werkzeug ansehen**. Vergleiche sie mit dem freigegebenen Mockup derselben Seite (`mockups/bilder/`): Texte, Reihenfolge, Knöpfe, leere Zustände. Unterschiede sind entweder gewollt (in HANDOFF begründet) oder ein Fehler.
+## Schritt 5 – Diff lesen
+`git diff <basis>..HEAD -- src werkzeug .github electron-builder.yml package.json` vollständig lesen, nicht überfliegen. Bei mehr als ca. 300 geänderten Zeilen in `src` zusätzlich die Skill `code-review` (Stufe `high`) auf den Diff anwenden. Je Datei auf Folgendes achten:
+- Fehlerpfade: offline, ohne Anmeldung, ohne Lizenz, leere Liste, abgebrochener Dialog, Graph 401/403/429/Timeout, beschädigte oder alte Daten ohne neues Feld.
+- Zustand über Neustart: gespeichert, robust geladen, Standardwerte.
+- Windows: Pfade, Umlaute, OneDrive-Ordner, mehrere Fenster, `.vtue` per Doppelklick.
+- Mehrbenutzer: zwei Personen ändern gleichzeitig, Yjs-Zusammenführung, „wer ist hier“.
+- Doppelte Logik, toter Code, Platzhalter, auskommentierte Blöcke, vergessene Debug-Schalter.
 
-## Schritt 6 – Ehrlichkeit der Übergabe
-- Jede Zahl und jede Behauptung im aktuellen Übergabeprotokoll stimmt (Testanzahl, Version, „gepusht“, „grün“, Dateinamen, Lauf-IDs). Das Skript prüft einiges, den Rest von Hand.
-- Offene Punkte stehen **vollständig** im Protokoll, nicht nur im Chat.
-- `git status` sauber, alles gepusht (Skript Gruppe B).
+## Schritt 6 – Sehen statt glauben
+Für jeden neuen oder geänderten Ablauf den passenden Schritt aus `npm run screenshots` laufen lassen. Die Liste „Neue/geänderte Bilder“ im Bericht **mit dem Read-Werkzeug ansehen** und mit dem freigegebenen Mockup derselben Seite vergleichen: Texte, Reihenfolge, Knöpfe, leere Zustände, Fehlermeldungen. Sparsam sein: Der Übergabe-Auslöser in CLAUDE.md greift bei mehr als 8 Bildern. Deshalb gezielt die Bilder neuer Abläufe ansehen, nicht alle.
 
-## Schritt 7 – Bericht
-1. In HANDOFF.md einen Abschnitt `### Prüfung <Sitzung/Datum>` anhängen: Ergebniszeile des Skripts, Abdeckungsmatrix (kompakt), begründete Warnungen, offene Punkte.
-2. Dem Nutzer im Chat **kurz und einfach** antworten (er liest auf dem iPad, ist kein Entwickler):
-   - eine Ampelzeile: „Geprüft: X von Y Punkten erledigt, Z offen, 0 Fehler“
-   - nur die offenen/teilweisen Punkte, je ein Satz, und was er tun oder entscheiden muss
-   - was hier **nicht** prüfbar war (z. B. echtes Microsoft 365, zweiter PC, Windows-Installer) und wann es getestet wird
-   - Rückfragen nur per Auswahl-Dialog (max. 4)
-3. Nie „alles fertig“ schreiben, wenn die Matrix ein 🟡 oder ❌ enthält.
+## Schritt 7 – Sofort beheben, dann erneut prüfen (Schleife)
+Für jedes ❌, 🟡, echte ⚠️ und jede falsche Angabe:
+1. **Beheben** im kleinsten sinnvollen Schritt, nach CLAUDE.md: Tests für Logik, Screenshots für Oberfläche, Rechenlogik nur in `src/shared`, keine neue Abhängigkeit ohne echten Mehrwert.
+2. **Ergänzen, was dazugehört:** Test, Hilfetext (`src/shared/hilfe/`), Einführungsschritt, Eintrag in `TESTS-AGENTUR.md` und `ANLEITUNG-AGENTUR.md` (falls betroffen, auch die PDFs), HANDOFF.md.
+3. **Prüfen:** `node werkzeug/pruefen.mjs --schnell` und die betroffenen Tests. Vor dem Abschluss einmal vollständig (mit Build).
+4. **Sichern:** committen mit „Prüfung: …“, vor dem Push `git pull --rebase origin <branch>`, dann pushen.
 
-## Was diese Prüfung nicht ersetzt
-Echte Tests in der Agentur (`TESTS-AGENTUR.md`, sobald vorhanden) und die Freigabe durch den Nutzer.
+**Nicht selbst entscheiden**, sondern sammeln und am Ende per Auswahl-Rückfrage (max. 4 je Runde) stellen:
+- Fachliche oder gestalterische Fragen, die eine Freigabe oder ein Mockup ändern würden. CLAUDE.md gilt: Bei Mockup-Feedback nur die betroffene Seite ändern, keine neuen Abläufe ohne Freigabe.
+- Alles, was veröffentlicht oder nach außen geht: `[veroeffentlichen]`, Releases, Mails, Löschen von Daten.
+- Umfang eines neuen Meilensteins.
+- Nur in der Agentur prüfbar (echtes Microsoft 365, zwei PCs, Windows-Installer): als ⏸ mit Verweis auf `TESTS-AGENTUR.md`. Fehlt der Punkt dort, ihn ergänzen.
+
+Wird die Behebung lang, gelten die Übergabe-Auslöser aus CLAUDE.md. Prompt für die neue Sitzung: „#überprüfen fortsetzen – Matrix und offene Punkte siehe HANDOFF.md ‚Prüfung …‘“.
+
+## Schritt 8 – Abschluss
+1. Endlauf: `node werkzeug/pruefen.mjs` mit Build und `node --test werkzeug/` → **0 Fehler**. Jede verbleibende Warnung ist begründet.
+2. HANDOFF.md: Abschnitt `### Prüfung <Datum> (<Sitzung>)` anhängen mit
+   - der Ergebniszeile des Skripts,
+   - der kompakten Matrix,
+   - der Liste „Behoben“ (je 1 Zeile mit Commit),
+   - der Liste „Offen/Entscheidung nötig“,
+   - der Liste „Nicht prüfbar hier“,
+   - am Ende der Prüfmarke `<!-- pruefung: bis=<HEAD-Commit vor diesem HANDOFF-Commit> -->`.
+   Gibt es ein aktuelles Übergabeprotokoll, auch dessen Angaben (Testanzahl, Version, Stand) korrigieren.
+3. Committen und pushen. Gruppe B des Skripts muss danach grün sein.
+
+## Schritt 9 – Antwort an den Nutzer
+Der Nutzer liest auf dem iPad und ist kein Entwickler. Deshalb kurz und einfach, auf Deutsch:
+- **Ampelzeile:** „Geprüft: X Punkte. ✅ Y erledigt · 🔧 Z gerade behoben · ⏸ N erst in der Agentur prüfbar · ❓ M brauchen deine Entscheidung“
+- **Behoben:** je 1 Satz, was falsch war und was jetzt anders ist.
+- **Nicht prüfbar:** was und wann (z. B. Montag in der Agentur).
+- **Entscheidungen:** als Auswahl-Rückfrage (max. 4), mit einer Empfehlung als erster Option.
+- Keine Dateilisten, keine Fachbegriffe ohne Erklärung.
