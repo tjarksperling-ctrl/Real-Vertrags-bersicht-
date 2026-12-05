@@ -1,12 +1,12 @@
 # Liste 3 · Tests (zwei PCs zusammen)
 
-**Wer:** zwei Personen, jede an einem eingerichteten PC (PC 1 und PC 2 aus Liste 2). **Dauer:** ca. 20–25 Minuten.
+**Wer:** zwei Personen, jede an einem eingerichteten PC (PC 1 und PC 2 aus Liste 2). **Dauer:** ca. 25 Minuten für die Pflicht-Tests (3.1, 3.3, 3.4, 3.5); die übrigen nur, wenn Zeit ist.
 **Warum:** Erst wenn diese Tests klappen, wissen wir sicher, dass alles im Alltag funktioniert: gemeinsames Arbeiten, Outlook, Kalender, PDF und – falls vorhanden – Copilot.
 **So ausfüllen:** Kästchen abhaken, wenn es geklappt hat. Klappt etwas nicht: in die Zeile „Notiz“ kurz schreiben, was passiert ist, und **weitermachen** (nicht aufhalten lassen). Fehler sammle ich danach ein (Liste 4).
 
 Datum: ____________ · PC 1: ______________ (Person ______________) · PC 2: ______________ (Person ______________)
 
-## 3.1 · Gemeinsam arbeiten (das Wichtigste)
+## 3.1 · Gemeinsam arbeiten (Pflicht – das Wichtigste)
 
 Warum: Prüft, ob beide PCs wirklich denselben Ordner nutzen.
 
@@ -19,7 +19,7 @@ Warum: Prüft, ob beide PCs wirklich denselben Ordner nutzen.
 
 Notiz: ______________________________________________
 
-## 3.2 · Ohne Internet weiterarbeiten
+## 3.2 · Ohne Internet weiterarbeiten (wenn Zeit ist)
 
 Warum: Prüft, dass bei WLAN-Ausfall nichts verloren geht.
 
@@ -30,7 +30,7 @@ Warum: Prüft, dass bei WLAN-Ausfall nichts verloren geht.
 
 Notiz: ______________________________________________
 
-## 3.3 · PDF erstellen
+## 3.3 · PDF erstellen (Pflicht)
 
 Warum: Das ist das, was der Kunde später in der Hand hält.
 
@@ -42,7 +42,7 @@ Warum: Das ist das, was der Kunde später in der Hand hält.
 
 Notiz: ______________________________________________
 
-## 3.4 · PDF per Outlook verschicken
+## 3.4 · PDF per Outlook verschicken (Pflicht)
 
 Warum: Prüft die Microsoft-Anmeldung und die Rechte aus Liste 1.
 
@@ -52,7 +52,7 @@ Warum: Prüft die Microsoft-Anmeldung und die Rechte aus Liste 1.
 
 Notiz: ______________________________________________
 
-## 3.5 · Aufgabe mit Kalender-Erinnerung
+## 3.5 · Aufgabe mit Kalender-Erinnerung (Pflicht)
 
 Warum: Neue Funktion – die App trägt Aufgaben in den Outlook-Kalender ein (am Fälligkeitstag, 9:00–9:15 Uhr).
 
@@ -67,7 +67,7 @@ Warum: Neue Funktion – die App trägt Aufgaben in den Outlook-Kalender ein (am
 
 Notiz: ______________________________________________
 
-## 3.6 · Copilot – Unterlagen einlesen (nur am PC mit Copilot-Lizenz)
+## 3.6 · Copilot – Unterlagen einlesen (wenn Zeit ist, nur mit Copilot-Lizenz)
 
 Warum: Prüft die KI-Funktion. Ohne Lizenz: nur den letzten Punkt prüfen.
 
@@ -80,7 +80,7 @@ Warum: Prüft die KI-Funktion. Ohne Lizenz: nur den letzten Punkt prüfen.
 
 Notiz: ______________________________________________
 
-## 3.7 · Hilfe und Einführung
+## 3.7 · Hilfe und Einführung (wenn Zeit ist)
 
 - [ ] **Einstellungen → Hilfe**: Suche „PDF“ eintippen → passende Themen erscheinen.
 - [ ] Ein Thema öffnen → **In der App zeigen** → die Stelle wird hervorgehoben, **Esc** schließt.
@@ -88,7 +88,7 @@ Notiz: ______________________________________________
 
 Notiz: ______________________________________________
 
-## 3.8 · Update-Funktion
+## 3.8 · Update-Funktion (wenn Zeit ist)
 
 Warum: Künftige Verbesserungen kommen automatisch. Das prüfen wir hier.
 

@@ -1,7 +1,9 @@
 # Liste 1 · Vorbereitung (einmal für die ganze Agentur)
 
-**Wer:** die Person mit dem Microsoft-365-Administrator-Konto. **Dauer:** ca. 20–30 Minuten. **Wo:** an einem beliebigen PC im Browser (Edge oder Chrome).
+**Wer:** die Person mit dem Microsoft-365-Administrator-Konto. **Dauer:** ca. 45 Minuten (mit Wartezeiten). **Wo:** an einem beliebigen PC im Browser (Edge oder Chrome).
 **Warum:** Hier wird Microsoft einmal gesagt, dass die App Outlook, Kalender und Copilot nutzen darf, und der gemeinsame Ordner angelegt. Danach muss niemand mehr etwas bei Microsoft einstellen.
+
+**Reihenfolge-Tipp:** Zuerst **1.7 (Ordner anlegen)** erledigen und Person B Bescheid geben – dann kann B an den PCs schon Liste 2.1–2.2 machen, während Sie hier weiterarbeiten.
 
 Datum: ____________ · Erledigt von: ______________________
 

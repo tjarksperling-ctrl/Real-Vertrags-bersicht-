@@ -2,16 +2,24 @@
 
 Dieses Heft führt Sie in **4 Checklisten** Schritt für Schritt von „nichts installiert“ bis „läuft auf allen PCs“. Arbeiten Sie die Listen **der Reihe nach** ab. Jede Liste endet mit einem Kasten „Weiter zu …“ – erst dann die nächste beginnen.
 
-## Der Fahrplan
+## Der Fahrplan (Ziel: 2 Stunden für 2 PCs, mit Wartezeiten und Puffer)
 
-| Liste | Was | Wer | Dauer |
+**Geführt mit Claude:** In einer Claude-Sitzung zu diesem Projekt einfach **#Montag** schreiben – Claude führt Schritt für Schritt durch, achtet auf die Uhr und beantwortet Fragen. Dieses Heft ist dieselbe Anleitung zum Abhaken.
+
+| Uhr (ab Start) | Liste | Person A (Administrator) | Person B (parallel) |
 |---|---|---|---|
-| **1 · Vorbereitung** | Microsoft und SharePoint einmal für die ganze Agentur einstellen | Person mit Administrator-Konto | ca. 20–30 Min |
-| **2 · Einrichtung je PC** | App installieren und den Assistenten durchklicken – **für jeden PC ein eigenes Blatt** | die Person, die an dem PC arbeitet | ca. 10–15 Min je PC |
-| **3 · Tests** | Prüfen, ob alles wirklich funktioniert (zwei PCs zusammen) | zwei Personen | ca. 20 Min |
-| **4 · Abschluss** | Aufräumen, weitere PCs, was Sie mir danach schicken | Sie | ca. 5 Min |
+| 0:00–0:10 | Start | Rollen klären, Material bereitlegen | PCs einschalten |
+| 0:10–0:55 | **1 · Vorbereitung** | **zuerst 1.7 (Ordner anlegen)**, dann 1.1–1.6 bei Microsoft | ab Ordner fertig: an **beiden** PCs Liste 2.1–2.2 (OneDrive, Ordner holen, App installieren) |
+| 0:55–1:25 | **2 · Einrichtung je PC** | Assistent (2.3–2.4) an PC 1 | Assistent an PC 2 (5 Min später starten) |
+| 1:25–1:50 | **3 · Tests** | zuerst die Pflicht-Tests 3.1, 3.3, 3.4, 3.5 – der Rest nur, wenn Zeit ist | mit A zusammen |
+| 1:50–2:00 | **4 · Abschluss** | Aufräumen, Ergebnis an den Entwickler | – |
 
-Liste 1 kann auch schon **vor Montag** erledigt werden – dann bleibt am Montag mehr Zeit.
+Eingeplante Wartezeiten: Anmeldung mit Handy-Bestätigung (2–5 Min), Microsoft übernimmt die Rechte (bis 5 Min), OneDrive holt den Ordner (2–10 Min), Download (1–3 Min), Mails und Termine in Outlook (bis 2 Min).
+- Liste 1 **vor Montag** erledigt → alles ist ca. 45 Min früher fertig.
+- Nur **eine** Person → alles nacheinander, ca. 2½ Stunden.
+- Mehr als 10 Min hinter dem Plan → Wahl-Tests (3.2, 3.6, 3.7, 3.8) weglassen. Ein Problem dauert länger als 10 Min → notieren, **Diagnose kopieren**, weitermachen.
+- Weitere PCs: je ca. 25–30 Min (Liste 2), auch an einem anderen Tag.
+
 Am Ende des Hefts: **Hilfe bei Problemen** (Fehlermeldung → was tun).
 
 ## Was passiert hier eigentlich? (einfach erklärt)

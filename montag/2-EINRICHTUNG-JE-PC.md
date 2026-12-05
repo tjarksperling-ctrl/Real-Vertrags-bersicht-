@@ -1,6 +1,6 @@
 # Liste 2 · Installation und Einrichtung (ein Blatt je PC)
 
-**Wer:** die Person, die später an diesem PC arbeitet (mit ihrem **eigenen** Agentur-Konto). **Dauer:** ca. 10–15 Minuten.
+**Wer:** die Person, die später an diesem PC arbeitet (mit ihrem **eigenen** Agentur-Konto). **Dauer:** ca. 25–30 Minuten je PC (davon 2.1–2.2 ca. 15 Min, kann schon während Liste 1 laufen; 2.3–2.4 ca. 15 Min, erst wenn Liste 1 fertig ist).
 **Warum:** Jeder PC braucht die App, muss den gemeinsamen Ordner haben und die Person muss sich einmal bei Microsoft anmelden.
 **Voraussetzung:** Liste 1 ist fertig. Die zwei Nummern (IDs) liegen bereit.
 

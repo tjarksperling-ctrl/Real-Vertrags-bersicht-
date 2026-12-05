@@ -1,6 +1,6 @@
 # Liste 4 · Abschluss – „Es läuft“
 
-**Wer:** Sie. **Dauer:** ca. 5–10 Minuten.
+**Wer:** Sie. **Dauer:** ca. 10 Minuten.
 **Warum:** Aufräumen, alle übrigen PCs anschließen und mir die Ergebnisse geben, damit ich Fehler beheben und die Nummern fest einbauen kann.
 
 ## 4.1 · Aufräumen
@@ -12,7 +12,7 @@
 
 ## 4.2 · Alle weiteren PCs
 
-- [ ] Für **jeden weiteren PC**, an dem die App laufen soll, ein neues Blatt **Liste 2** ausfüllen (ca. 10–15 Min je PC). Die Tests aus Liste 3 sind dort **nicht** nötig – es reicht der Kurz-Check 2.4.
+- [ ] Für **jeden weiteren PC**, an dem die App laufen soll, ein neues Blatt **Liste 2** ausfüllen (ca. 25–30 Min je PC). Die Tests aus Liste 3 sind dort **nicht** nötig – es reicht der Kurz-Check 2.4.
 
 Eingerichtete PCs insgesamt: ______
 
