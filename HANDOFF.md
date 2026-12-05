@@ -984,3 +984,4 @@ Konkret unübersichtlich:
 
 **Prompt für den nächsten Chat:**
 > Lies HANDOFF.md auf dem Branch claude/funny-ptolemy-gyi46v und arbeite nach CLAUDE.md und dem „Übergabeprotokoll Sitzung 32 (Teil 6)“. Prüfe mit `npm install && npm test && npm run typecheck && npm run build`, dass alles grün ist. Frag mich zuerst nach dem Ergebnis des Update-Tests 0.1.0 → 0.2.0 und geh dann die „Freigabeliste für den 05.12.2026“ per Auswahl-Rückfragen (max. 4 je Runde) mit mir durch. Veröffentliche 0.3.0 erst nach meiner Freigabe.
+- Neue Sitzung (Freigabe, Sitzung 33): `session_01AQcgmA1TFRKELHfAJB9f5B`, gleicher Branch; geplante Aufgabe `trig_01UXPvvRGAkpPNyx34LFKagS` gelöscht.
