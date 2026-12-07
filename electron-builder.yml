@@ -1,0 +1,65 @@
+# Installer (M5a/M5c): Windows-Setup + Mac-DMG, Dateizuordnung .vtue (Bild 10), automatische Updates.
+# Signatur: sobald ein Zertifikat da ist, nur die Umgebungsvariablen setzen (siehe ANLEITUNG-AUSLIEFERUNG.md):
+#   Windows: CSC_LINK (Pfad/Base64 der .pfx) + CSC_KEY_PASSWORD
+#   Mac:     CSC_LINK + CSC_KEY_PASSWORD (Developer-ID-Zertifikat), APPLE_ID + APPLE_APP_SPECIFIC_PASSWORD + APPLE_TEAM_ID (Beglaubigung)
+appId: de.agentur.vertragsuebersicht
+productName: Vertragsübersicht
+copyright: Versicherungsagentur
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**/*
+  - package.json
+asarUnpack: []
+# App-Symbol (Entwurf H, Sitzung 28) – erzeugt mit `node werkzeug/app-symbol.mjs`
+extraResources:
+  - from: build/fenster.png
+    to: fenster.png
+fileAssociations:
+  - ext: vtue
+    name: Vertragsübersicht-Stand
+    description: Gespeicherter Stand einer Vertragsübersicht
+    role: Viewer
+    icon: vtue
+# Update-Quelle: GitHub Releases eines öffentlichen Repos nur für Installer (kein Quellcode, keine Daten).
+publish:
+  provider: github
+  owner: tjarksperling-ctrl
+  repo: vertragsuebersicht-updates
+  releaseType: draft
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+  # Unter Linux ohne Wine: .exe nicht bearbeiten (Symbol/Versionsinfo setzt der Build auf Windows bzw. in GitHub Actions).
+  # Mit Zertifikat: auf true setzen oder per -c.win.signAndEditExecutable=true.
+  signAndEditExecutable: false
+nsis:
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Vertragsübersicht
+  # Kundendaten liegen im Benutzerprofil und bleiben bei Deinstallation und Updates erhalten.
+  deleteAppDataOnUninstall: false
+  artifactName: Vertragsuebersicht-Setup-${version}.${ext}
+mac:
+  # zip wird für automatische Updates auf dem Mac gebraucht (erst mit Apple-Signatur wirksam)
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+    - target: zip
+      arch: [arm64, x64]
+  icon: build/icon.icns
+  category: public.app-category.business
+  artifactName: Vertragsuebersicht-${version}-${arch}.${ext}
+  # Ohne Apple-Konto baut GitHub Actions ad-hoc signiert (-c.mac.identity=-), läuft nach Rechtsklick → Öffnen.
+  hardenedRuntime: false
+  gatekeeperAssess: false
+dmg:
+  title: Vertragsübersicht ${version}
