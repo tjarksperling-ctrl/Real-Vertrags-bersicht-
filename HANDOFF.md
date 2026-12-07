@@ -1016,3 +1016,12 @@ Konkret unübersichtlich:
 
 **Prompt für den nächsten Chat (nach Montag):**
 > Lies HANDOFF.md auf dem Branch claude/funny-ptolemy-gyi46v und arbeite nach CLAUDE.md und dem „Übergabeprotokoll Sitzung 33 (Ende)“. Prüfe mit `npm install && npm test && npm run typecheck && npm run build`, dass alles grün ist. Lies `montag/protokoll-2026-12-07.md` (falls vorhanden) und den Eintrag „Montag – Ergebnis“, fasse die Probleme kurz zusammen und frag mich per Auswahl-Rückfragen (max. 4 je Runde), was zuerst behoben wird. Trage die Microsoft-IDs fest ein, sobald ich sie schicke. Veröffentliche erst nach meiner Freigabe.
+
+## Übergabeprotokoll Sitzung 33 (Teil 2, 07.12.2026) – Start mit der Checkliste
+
+- Stand unverändert (siehe „Sitzung 33 (Ende)“): 0.3.1 veröffentlicht, Tests 218/218, Typprüfung, Build grün, alles gepusht.
+- **Wunsch des Nutzers:** Der nächste Chat beginnt **sofort mit der geführten Checkliste** (#Montag), ohne vorher etwas anderes zu tun.
+- Funktioniert auch in einer Sitzung, die auf `main` gestartet ist: Der Prompt lässt zuerst den Branch auschecken und die Skill-Datei direkt lesen.
+
+**Prompt für den nächsten Chat:**
+> #Montag – Starte sofort die geführte Einrichtung. Falls nötig, zuerst `git fetch origin claude/funny-ptolemy-gyi46v && git checkout claude/funny-ptolemy-gyi46v` im Repo real-vertrags-bersicht-. Lies dann `.claude/skills/montag/SKILL.md` und `montag/SCHRITTE.md` und befolge den Skill genau: Startzeit nehmen, die vier Start-Fragen als Auswahl stellen und danach jeden Schritt einzeln mit „Erledigt / Problem / Frage / Überspringen“ mit mir durchgehen. Ziel: fertig in 2 Stunden. Kein npm-Test, kein Build, keine Code-Änderungen vorher – nur die Checkliste. Protokoll in `montag/protokoll-<Datum>.md`, nach jedem Block committen und auf den Branch pushen.
