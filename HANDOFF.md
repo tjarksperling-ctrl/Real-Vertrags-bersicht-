@@ -1025,3 +1025,12 @@ Konkret unübersichtlich:
 
 **Prompt für den nächsten Chat:**
 > #Montag – Starte sofort die geführte Einrichtung. Falls nötig, zuerst `git fetch origin claude/funny-ptolemy-gyi46v && git checkout claude/funny-ptolemy-gyi46v` im Repo real-vertrags-bersicht-. Lies dann `.claude/skills/montag/SKILL.md` und `montag/SCHRITTE.md` und befolge den Skill genau: Startzeit nehmen, die vier Start-Fragen als Auswahl stellen und danach jeden Schritt einzeln mit „Erledigt / Problem / Frage / Überspringen“ mit mir durchgehen. Ziel: fertig in 2 Stunden. Kein npm-Test, kein Build, keine Code-Änderungen vorher – nur die Checkliste. Protokoll in `montag/protokoll-<Datum>.md`, nach jedem Block committen und auf den Branch pushen.
+
+## Übergabeprotokoll Sitzung 33 (Teil 3, 07.12.2026) – Einrichtung ohne Copilot
+
+- **Neu:** Die Agentur hat **noch keine Lizenz „Microsoft 365 Copilot“**. Heute wird **ohne KI** eingerichtet; die KI kommt später.
+- **App:** keine Code-Änderung nötig. Die Anmeldung verlangt nur Outlook- und Kalender-Rechte (`SCOPES_ANMELDUNG`), der Assistent hat „Ohne KI weiter“, die KI wird später unter Einstellungen → Hilfe → „Mit Copilot verbinden“ → „Lizenz prüfen“ eingeschaltet (Copilot-Rechte werden erst beim ersten KI-Einsatz angefragt).
+- **Heft/Checkliste angepasst:** 1.2 entfällt, 1.6 nur 6 Rechte, im Assistenten „Ohne KI weiter“, Test 3.6 prüft nur den Hinweis ohne Lizenz, das Beispiel-PDF entfällt. **Neu: Liste 6 „KI nachträglich aktivieren“** (`montag/6-KI-SPAETER-AKTIVIEREN.md/.pdf`, Block K in `SCHRITTE.md`, geführt mit **„#KI“**): Lizenz zuweisen, 8 Rechte + Zustimmung, in der App „Lizenz prüfen“, testen. `MONTAG-KOMPLETT.pdf` jetzt 23 Seiten inkl. Liste 6. Skill und CLAUDE.md kennen „#KI“.
+
+**Prompt für den nächsten Chat (startet sofort mit der Checkliste):**
+> #Montag – Starte sofort die geführte Einrichtung **ohne Copilot/KI** (die Agentur hat noch keine Copilot-Lizenz; die KI aktivieren wir später mit #KI). Falls nötig, zuerst `git fetch origin claude/funny-ptolemy-gyi46v && git checkout claude/funny-ptolemy-gyi46v` im Repo real-vertrags-bersicht-. Lies dann `.claude/skills/montag/SKILL.md` und `montag/SCHRITTE.md` und befolge den Skill genau: Startzeit nehmen, die Start-Fragen als Auswahl stellen und danach jeden Schritt einzeln mit „Erledigt / Problem / Frage / Überspringen“ mit mir durchgehen. Ziel: fertig in 2 Stunden. Kein npm-Test, kein Build, keine Code-Änderungen vorher – nur die Checkliste. Protokoll in `montag/protokoll-<Datum>.md`, nach jedem Block committen und auf den Branch pushen.

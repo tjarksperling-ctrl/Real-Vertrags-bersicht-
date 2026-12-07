@@ -17,7 +17,7 @@ Dieses Heft führt Sie in **4 Checklisten** Schritt für Schritt von „nichts i
 Eingeplante Wartezeiten: Anmeldung mit Handy-Bestätigung (2–5 Min), Microsoft übernimmt die Rechte (bis 5 Min), OneDrive holt den Ordner (2–10 Min), Download (1–3 Min), Mails und Termine in Outlook (bis 2 Min).
 - Liste 1 **vor Montag** erledigt → alles ist ca. 45 Min früher fertig.
 - Nur **eine** Person → alles nacheinander, ca. 2½ Stunden.
-- Mehr als 10 Min hinter dem Plan → Wahl-Tests (3.2, 3.6, 3.7, 3.8) weglassen. Ein Problem dauert länger als 10 Min → notieren, **Diagnose kopieren**, weitermachen.
+- Mehr als 10 Min hinter dem Plan → Wahl-Tests (3.2, 3.7, 3.8) weglassen. Ein Problem dauert länger als 10 Min → notieren, **Diagnose kopieren**, weitermachen.
 - Weitere PCs: je ca. 25–30 Min (Liste 2), auch an einem anderen Tag.
 
 Am Ende des Hefts: **Hilfe bei Problemen** (Fehlermeldung → was tun).
@@ -29,7 +29,7 @@ Am Ende des Hefts: **Hilfe bei Problemen** (Fehlermeldung → was tun).
 - **Die zwei Nummern (IDs):** Bei der App-Registrierung vergibt Microsoft zwei lange Nummern: die **Anwendungs-ID** (der „Ausweis“ der App) und die **Verzeichnis-ID** (die „Hausnummer“ Ihrer Agentur bei Microsoft). Diese tippen Sie am Montag einmal je PC in die App. Geheim sind sie nicht – es sind keine Passwörter.
 - **Administratorzustimmung:** Ein Administrator bestätigt einmal für alle: „Diese App darf das.“ Ohne diesen Klick kommt beim Anmelden eine Fehlermeldung.
 - **SharePoint-Ordner + OneDrive:** Alle Kunden liegen in **einem gemeinsamen Ordner** der Agentur (SharePoint = Ablage der Agentur im Internet). Das Programm **OneDrive** holt diesen Ordner auf jeden PC und gleicht Änderungen automatisch ab. So sehen alle dieselben Kunden – ganz ohne eigenen Server.
-- **Copilot:** Die KI von Microsoft. Nur mit der Zusatzlizenz **„Microsoft 365 Copilot“** kann die App Unterlagen (z. B. einen Versicherungsschein als PDF) einlesen. Ohne Lizenz funktioniert **alles andere** genauso.
+- **Copilot (KI) – heute noch nicht:** Die Agentur hat noch keine Lizenz „Microsoft 365 Copilot“. Deshalb wird die App heute **ohne KI** eingerichtet – alles außer „Unterlagen per KI einlesen“ funktioniert vollständig. Die KI wird später mit **Liste 6 · KI nachträglich aktivieren** eingeschaltet (ca. 20 Min, keine Neuinstallation).
 - **SmartScreen-Warnung:** Windows warnt bei Programmen ohne gekaufte digitale Unterschrift („Zertifikat“). Die App hat noch keine – deshalb einmal **„Trotzdem ausführen“**. Das ist erwartet und kein Virus-Fund.
 
 ## Was Sie mitbringen bzw. bereitlegen
@@ -38,7 +38,6 @@ Am Ende des Hefts: **Hilfe bei Problemen** (Fehlermeldung → was tun).
 - [ ] Kugelschreiber.
 - [ ] Je Person: **E-Mail-Adresse und Passwort** des Agentur-Kontos und das **Handy** (für die Bestätigung per Authenticator-App/SMS).
 - [ ] Zugang einer Person mit **Microsoft-365-Administrator**-Rechten (für Liste 1).
-- [ ] Ein **Beispiel-PDF** eines Versicherungsscheins (nur für den Copilot-Test, keine echten Kundendaten nötig).
 - [ ] Alle PCs: Windows 10 oder 11, Internet, Outlook-Postfach vorhanden.
 
 ## Download-Adresse der App

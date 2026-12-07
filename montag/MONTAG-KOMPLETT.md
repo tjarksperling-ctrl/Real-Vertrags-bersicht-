@@ -17,7 +17,7 @@ Dieses Heft führt Sie in **4 Checklisten** Schritt für Schritt von „nichts i
 Eingeplante Wartezeiten: Anmeldung mit Handy-Bestätigung (2–5 Min), Microsoft übernimmt die Rechte (bis 5 Min), OneDrive holt den Ordner (2–10 Min), Download (1–3 Min), Mails und Termine in Outlook (bis 2 Min).
 - Liste 1 **vor Montag** erledigt → alles ist ca. 45 Min früher fertig.
 - Nur **eine** Person → alles nacheinander, ca. 2½ Stunden.
-- Mehr als 10 Min hinter dem Plan → Wahl-Tests (3.2, 3.6, 3.7, 3.8) weglassen. Ein Problem dauert länger als 10 Min → notieren, **Diagnose kopieren**, weitermachen.
+- Mehr als 10 Min hinter dem Plan → Wahl-Tests (3.2, 3.7, 3.8) weglassen. Ein Problem dauert länger als 10 Min → notieren, **Diagnose kopieren**, weitermachen.
 - Weitere PCs: je ca. 25–30 Min (Liste 2), auch an einem anderen Tag.
 
 Am Ende des Hefts: **Hilfe bei Problemen** (Fehlermeldung → was tun).
@@ -29,7 +29,7 @@ Am Ende des Hefts: **Hilfe bei Problemen** (Fehlermeldung → was tun).
 - **Die zwei Nummern (IDs):** Bei der App-Registrierung vergibt Microsoft zwei lange Nummern: die **Anwendungs-ID** (der „Ausweis“ der App) und die **Verzeichnis-ID** (die „Hausnummer“ Ihrer Agentur bei Microsoft). Diese tippen Sie am Montag einmal je PC in die App. Geheim sind sie nicht – es sind keine Passwörter.
 - **Administratorzustimmung:** Ein Administrator bestätigt einmal für alle: „Diese App darf das.“ Ohne diesen Klick kommt beim Anmelden eine Fehlermeldung.
 - **SharePoint-Ordner + OneDrive:** Alle Kunden liegen in **einem gemeinsamen Ordner** der Agentur (SharePoint = Ablage der Agentur im Internet). Das Programm **OneDrive** holt diesen Ordner auf jeden PC und gleicht Änderungen automatisch ab. So sehen alle dieselben Kunden – ganz ohne eigenen Server.
-- **Copilot:** Die KI von Microsoft. Nur mit der Zusatzlizenz **„Microsoft 365 Copilot“** kann die App Unterlagen (z. B. einen Versicherungsschein als PDF) einlesen. Ohne Lizenz funktioniert **alles andere** genauso.
+- **Copilot (KI) – heute noch nicht:** Die Agentur hat noch keine Lizenz „Microsoft 365 Copilot“. Deshalb wird die App heute **ohne KI** eingerichtet – alles außer „Unterlagen per KI einlesen“ funktioniert vollständig. Die KI wird später mit **Liste 6 · KI nachträglich aktivieren** eingeschaltet (ca. 20 Min, keine Neuinstallation).
 - **SmartScreen-Warnung:** Windows warnt bei Programmen ohne gekaufte digitale Unterschrift („Zertifikat“). Die App hat noch keine – deshalb einmal **„Trotzdem ausführen“**. Das ist erwartet und kein Virus-Fund.
 
 ## Was Sie mitbringen bzw. bereitlegen
@@ -38,7 +38,6 @@ Am Ende des Hefts: **Hilfe bei Problemen** (Fehlermeldung → was tun).
 - [ ] Kugelschreiber.
 - [ ] Je Person: **E-Mail-Adresse und Passwort** des Agentur-Kontos und das **Handy** (für die Bestätigung per Authenticator-App/SMS).
 - [ ] Zugang einer Person mit **Microsoft-365-Administrator**-Rechten (für Liste 1).
-- [ ] Ein **Beispiel-PDF** eines Versicherungsscheins (nur für den Copilot-Test, keine echten Kundendaten nötig).
 - [ ] Alle PCs: Windows 10 oder 11, Internet, Outlook-Postfach vorhanden.
 
 ## Download-Adresse der App
@@ -50,7 +49,7 @@ Dort unter **Assets** die Datei **`Vertragsuebersicht-Setup-0.3.1.exe`** (oder h
 # Liste 1 · Vorbereitung (einmal für die ganze Agentur)
 
 **Wer:** die Person mit dem Microsoft-365-Administrator-Konto. **Dauer:** ca. 45 Minuten (mit Wartezeiten). **Wo:** an einem beliebigen PC im Browser (Edge oder Chrome).
-**Warum:** Hier wird Microsoft einmal gesagt, dass die App Outlook, Kalender und Copilot nutzen darf, und der gemeinsame Ordner angelegt. Danach muss niemand mehr etwas bei Microsoft einstellen.
+**Warum:** Hier wird Microsoft einmal gesagt, dass die App Outlook und den Kalender nutzen darf (Copilot/KI kommt später mit Liste 6), und der gemeinsame Ordner angelegt. Danach muss niemand mehr etwas bei Microsoft einstellen.
 
 **Reihenfolge-Tipp:** Zuerst **1.7 (Ordner anlegen)** erledigen und Person B Bescheid geben – dann kann B an den PCs schon Liste 2.1–2.2 machen, während Sie hier weiterarbeiten.
 
@@ -64,16 +63,9 @@ Datum: ____________ · Erledigt von: ______________________
 
 Administrator: ______________________
 
-## 1.2 · Copilot-Lizenzen nachsehen
+## 1.2 · Copilot – entfällt heute
 
-Warum: Damit Sie wissen, an welchem PC der Copilot-Test (Liste 3) gemacht wird.
-
-- [ ] Im Admin Center links **Abrechnung → Lizenzen** öffnen.
-- [ ] Steht dort **„Microsoft 365 Copilot“**? Auf den Namen klicken → wem ist sie zugewiesen?
-
-Person(en) mit Copilot-Lizenz: ______________________
-
-(Nur „Copilot Chat“ oder „Microsoft 365 Copilot Chat“ reicht **nicht** – dann einfach den Copilot-Test in Liste 3 überspringen.)
+Die Agentur hat noch keine Lizenz „Microsoft 365 Copilot“. Heute wird **ohne KI** eingerichtet. Später: **Liste 6 · KI nachträglich aktivieren**.
 
 ## 1.3 · App bei Microsoft anmelden („App-Registrierung“)
 
@@ -114,15 +106,13 @@ Warum: Damit sich die App ohne geheimes Passwort über den Browser anmelden darf
 Warum: Hier legen Sie fest, was die App im Namen der angemeldeten Person tun darf (Mail senden, Termin eintragen …). Die App kann nur das, was hier steht.
 
 - [ ] Links **API-Berechtigungen** → **+ Berechtigung hinzufügen** → **Microsoft Graph** → **Delegierte Berechtigungen**.
-- [ ] Oben im Suchfeld jeden Namen eintippen und das Kästchen anhaken. **Alle diese 14 Rechte** (wer keinen Copilot nutzt, kann die letzte Gruppe weglassen):
+- [ ] Oben im Suchfeld jeden Namen eintippen und das Kästchen anhaken. **Heute nur diese 6 Rechte** (die Copilot-Rechte kommen später mit Liste 6):
 
 | Wofür | Name im Suchfeld eintippen und anhaken |
 |---|---|
 | Anmeldung | `User.Read` · `offline_access` |
 | Outlook-Versand | `Mail.Send` · `Mail.ReadWrite` · `People.Read` |
 | Kalender-Erinnerung (neu) | `Calendars.ReadWrite` |
-| KI: Unterlage kurz ablegen | `Files.ReadWrite` |
-| KI: Copilot (Microsoft verlangt alle) | `Sites.Read.All` · `Mail.Read` · `People.Read.All` · `OnlineMeetingTranscript.Read.All` · `Chat.Read` · `ChannelMessage.Read.All` · `ExternalItem.Read.All` |
 
 - [ ] Unten **Berechtigungen hinzufügen** klicken. (Man kann das auch in mehreren Durchgängen machen.)
 - [ ] Liste prüfen: alle Rechte aus der Tabelle stehen da (`User.Read` ist meist schon da).
@@ -203,12 +193,10 @@ Kommt eine Fehlermeldung mit **AADSTS…**? → Nummer notieren und hinten unter
 
 **Schritt „Copilot“:**
 
-- [ ] Kurz warten („Lizenz wird geprüft …“).
-- [ ] **Mit Lizenz:** „Mit Copilot-Hilfe einrichten“ ist ausgewählt → **Mit Copilot weiter**.
-- [ ] **Ohne Lizenz:** „Keine Copilot-Lizenz – das ist in Ordnung“ → **Ohne KI weiter**.
-- [ ] Erscheint „Die Copilot-Lizenz ließ sich gerade nicht prüfen“: einmal **Erneut prüfen**, sonst **Ohne KI weiter** (lässt sich später nachholen).
+- [ ] Kurz warten („Lizenz wird geprüft …“). Es erscheint **„Keine Copilot-Lizenz – das ist in Ordnung“** (richtig so, die Lizenz fehlt noch).
+- [ ] **Ohne KI weiter** klicken. Auch bei „Die Copilot-Lizenz ließ sich gerade nicht prüfen“: einfach **Ohne KI weiter**.
 
-Ergebnis: ☐ mit Copilot ☐ ohne Copilot
+Die KI wird später mit Liste 6 eingeschaltet – ohne den Assistenten noch einmal durchzugehen.
 
 **Schritt „Ihre Daten“:**
 
@@ -227,7 +215,7 @@ Ergebnis: ☐ mit Copilot ☐ ohne Copilot
 
 **Schritt „Fertig“:**
 
-- [ ] Die Zusammenfassung zeigt: angemeldet, Copilot (an/aus), Ordner.
+- [ ] Die Zusammenfassung zeigt: angemeldet, Copilot-Hilfe aus, Ordner.
 - [ ] **Einführung starten** klicken (empfohlen beim ersten PC, ca. 3 Minuten) – oder **Später**. Die Einführung lässt sich jederzeit unter **Einstellungen → Hilfe** starten.
 - [ ] Die App lädt einmal kurz neu (wegen des Ordners). Das ist normal.
 
@@ -244,7 +232,7 @@ Uhrzeit Ende: ________ · Auffälligkeiten: ____________________________________
 # Liste 3 · Tests (zwei PCs zusammen)
 
 **Wer:** zwei Personen, jede an einem eingerichteten PC (PC 1 und PC 2 aus Liste 2). **Dauer:** ca. 25 Minuten für die Pflicht-Tests (3.1, 3.3, 3.4, 3.5); die übrigen nur, wenn Zeit ist.
-**Warum:** Erst wenn diese Tests klappen, wissen wir sicher, dass alles im Alltag funktioniert: gemeinsames Arbeiten, Outlook, Kalender, PDF und – falls vorhanden – Copilot.
+**Warum:** Erst wenn diese Tests klappen, wissen wir sicher, dass alles im Alltag funktioniert: gemeinsames Arbeiten, Outlook, Kalender und PDF. (Die KI wird später mit Liste 6 getestet.)
 **So ausfüllen:** Kästchen abhaken, wenn es geklappt hat. Klappt etwas nicht: in die Zeile „Notiz“ kurz schreiben, was passiert ist, und **weitermachen** (nicht aufhalten lassen). Fehler sammle ich danach ein (Liste 4).
 
 Datum: ____________ · PC 1: ______________ (Person ______________) · PC 2: ______________ (Person ______________)
@@ -310,16 +298,11 @@ Warum: Neue Funktion – die App trägt Aufgaben in den Outlook-Kalender ein (am
 
 Notiz: ______________________________________________
 
-## 3.6 · Copilot – Unterlagen einlesen (wenn Zeit ist, nur mit Copilot-Lizenz)
+## 3.6 · Ohne KI: verständlicher Hinweis (wenn Zeit ist)
 
-Warum: Prüft die KI-Funktion. Ohne Lizenz: nur den letzten Punkt prüfen.
+Warum: Ohne Copilot-Lizenz soll die App freundlich erklären, statt einen Fehler zu zeigen. (Der eigentliche KI-Test kommt in Liste 6.)
 
-![Mit Unterlagen](../mockups/bilder/app-m6-kundenakte-unterlagen.png)
-
-- [ ] Kundenakte `Test Montag` → **Mit Unterlagen starten** → das Beispiel-PDF wählen.
-- [ ] Nach einer Weile schlägt die App Verträge vor (Sparte, Beitrag …) → vorgeschlagene Verträge übernehmen.
-- [ ] **Neuer Kunde** → **Mit Unterlagen (KI)** → das Fenster zum Einlesen öffnet sich sofort.
-- [ ] Am PC **ohne** Lizenz: „Mit Unterlagen“ zeigt einen **verständlichen Hinweis** (keine Lizenz) statt eines Fehlers.
+- [ ] Kundenakte `Test Montag` → **Mit Unterlagen starten** → es erscheint ein **verständlicher Hinweis** (keine Lizenz „Microsoft 365 Copilot“, Verträge von Hand eintragen).
 
 Notiz: ______________________________________________
 
@@ -327,7 +310,6 @@ Notiz: ______________________________________________
 
 - [ ] **Einstellungen → Hilfe**: Suche „PDF“ eintippen → passende Themen erscheinen.
 - [ ] Ein Thema öffnen → **In der App zeigen** → die Stelle wird hervorgehoben, **Esc** schließt.
-- [ ] Am PC mit Copilot: im Fragefeld „Wie verschicke ich ein PDF?“ fragen → sinnvolle Antwort.
 
 Notiz: ______________________________________________
 
@@ -383,7 +365,11 @@ Warum: Damit ich die restlichen Kleinigkeiten erledige und die nächste Version 
 
 Am einfachsten: alles in einer neuen Sitzung mit mir in den Chat schreiben bzw. als Foto anhängen.
 
-## 4.5 · Was danach automatisch passiert
+## 4.5 · Später: KI einschalten
+
+Sobald die Agentur die Lizenz „Microsoft 365 Copilot“ hat: **Liste 6 · KI nachträglich aktivieren** (ca. 20 Min). Mit Claude geführt: **#KI** schreiben.
+
+## 4.6 · Was danach automatisch passiert
 
 - Neue Versionen lädt die App im Hintergrund. Unten in der Seitenleiste erscheint dann „Update bereit“ – es wird beim nächsten Start installiert (oder sofort mit **Jetzt neu starten**). Sonst müssen Sie nichts tun.
 - Die Daten liegen im SharePoint-Ordner der Agentur (Microsoft 365, mit Papierkorb und Versionsverlauf). Bitte in diesem Ordner **nichts von Hand ändern oder löschen** (vor allem nicht den Unterordner `Vertragsuebersicht`).
@@ -401,8 +387,8 @@ Am einfachsten: alles in einer neuen Sitzung mit mir in den Chat schreiben bzw. 
 | Anmeldung im Browser klappt, App merkt nichts | Browser-Fenster schließen, in der App **erneut anmelden**. Firewall/Virenschutz darf `localhost` nicht blockieren. |
 | Ordner wird nicht gefunden | SharePoint im Browser → Ordner → **Synchronisieren** → warten, bis er im Explorer links unter dem Agenturnamen erscheint → **Erneut suchen**. Oder **Ordner selbst wählen …**. |
 | PC 2 sieht die Änderungen von PC 1 nicht | Wolken-Symbol von OneDrive prüfen (angemeldet, nicht pausiert). Rechtsklick auf den Ordner → **Immer auf diesem Gerät beibehalten**. Einige Sekunden warten. |
-| „Mit Unterlagen“ zeigt **„keine Lizenz Microsoft 365 Copilot“** | Normal ohne Lizenz – Verträge von Hand eintragen oder Lizenz zuweisen lassen, App neu starten. |
-| KI-Import meldet **403 / keine Berechtigung** | Copilot-Rechte aus Liste 1.6 (letzte Tabellenzeile) fehlen oder ohne Administratorzustimmung. |
+| „Mit Unterlagen“ zeigt **„keine Lizenz Microsoft 365 Copilot“** | Normal ohne Lizenz – Verträge von Hand eintragen. Nach dem Kauf: Liste 6. |
+| KI-Import meldet **403 / keine Berechtigung** | Copilot-Rechte aus Liste 6.2 fehlen oder ohne Administratorzustimmung (6.3). |
 | Kalender-Häkchen ist grau | Nicht bei Microsoft angemeldet oder kein Fälligkeitsdatum gesetzt. |
 | Meldung **„… konnte nicht in den Outlook-Kalender eingetragen werden“** | Recht `Calendars.ReadWrite` fehlt oder ohne Zustimmung → Liste 1.6. |
 | Outlook-Versand schlägt fehl | Einstellungen → Outlook → abmelden und wieder anmelden. Postfach (Exchange Online) vorhanden? |
@@ -410,3 +396,67 @@ Am einfachsten: alles in einer neuen Sitzung mit mir in den Chat schreiben bzw. 
 | Assistent ist verschwunden / wurde mit „Später einrichten“ geschlossen | App schließen und neu starten – er erscheint wieder. Oder **Einstellungen → Hilfe → Einrichtung erneut starten**. |
 | Nummern (IDs) falsch eingetippt | Im Assistenten erscheint unter der Fehlermeldung **Nummern prüfen / ändern …** → korrigieren → **Übernehmen** → erneut anmelden. Nach der Einrichtung: **Einstellungen → Outlook → Anwendungs-ID / Verzeichnis-ID ändern …** |
 | Versehentlich „Nur auf diesem Computer“ als Ordner gewählt | **Einstellungen → Speicherort → SharePoint → Ordner wählen …** → „Vertragsübersicht“ der Agentur → **Speichern**. Nichts geht verloren. |
+
+# Liste 6 · KI nachträglich aktivieren (wenn die Copilot-Lizenz da ist)
+
+**Wann:** sobald die Agentur die Lizenz **„Microsoft 365 Copilot“** gekauft hat. Die App ist schon installiert und läuft – **keine Neuinstallation, kein neuer Assistent**.
+**Wer:** die Person mit dem Administrator-Konto (6.1–6.3), danach jede Person mit Lizenz an ihrem PC (6.4–6.5). **Dauer:** ca. 20 Minuten, plus Wartezeit, bis Microsoft die Lizenz freischaltet (oft Minuten, manchmal einige Stunden).
+**Mit Claude geführt:** in einer Claude-Sitzung zu diesem Projekt **#KI** schreiben.
+**Was die KI kann:** Unterlagen (z. B. Versicherungsschein als PDF/Scan) einlesen und Verträge vorschlagen; Fragen in eigenen Worten in der Hilfe. Alles andere funktioniert auch ohne KI.
+
+Datum: ____________ · Erledigt von: ______________________
+
+## 6.1 · Lizenz den Personen zuweisen
+
+- [ ] <https://admin.microsoft.com> → links **Benutzer → Aktive Benutzer** → Person anklicken → Reiter **Lizenzen und Apps**.
+- [ ] Kästchen **Microsoft 365 Copilot** anhaken → **Änderungen speichern**. Für jede Person, die die KI nutzen soll.
+- [ ] Hinweis: Das kostenlose „Copilot Chat“ reicht **nicht** – es muss „Microsoft 365 Copilot“ sein.
+
+Personen mit Lizenz: ______________________
+
+## 6.2 · Die Copilot-Rechte für die App hinzufügen
+
+Warum: Die App durfte bisher nur Outlook und Kalender. Für die KI verlangt Microsoft weitere Rechte.
+
+- [ ] <https://entra.microsoft.com> → **Identität → Anwendungen → App-Registrierungen** → **Alle Anwendungen** → **Vertragsübersicht**.
+- [ ] Links **API-Berechtigungen** → **+ Berechtigung hinzufügen** → **Microsoft Graph** → **Delegierte Berechtigungen**.
+- [ ] Im Suchfeld jeden Namen eintippen und anhaken – **diese 8 Rechte**:
+
+| Wofür | Name im Suchfeld eintippen und anhaken |
+|---|---|
+| Unterlage kurz im eigenen OneDrive ablegen | `Files.ReadWrite` |
+| Copilot (Microsoft verlangt alle) | `Sites.Read.All` · `Mail.Read` · `People.Read.All` · `OnlineMeetingTranscript.Read.All` · `Chat.Read` · `ChannelMessage.Read.All` · `ExternalItem.Read.All` |
+
+- [ ] Unten **Berechtigungen hinzufügen** klicken.
+
+Die App nutzt davon nur, was Copilot zum Auswerten der hochgeladenen Unterlage braucht; Microsoft verlangt aber die vollständige Liste.
+
+## 6.3 · Zustimmung erteilen
+
+- [ ] Oben **Administratorzustimmung für „…“ erteilen** → **Ja**.
+- [ ] In der Spalte **Status** steht jetzt bei **allen 14 Rechten** ein grünes Häkchen „Gewährt für …“.
+
+## 6.4 · In der App einschalten (an jedem PC mit Lizenz)
+
+- [ ] App öffnen → **Einstellungen** (Zahnrad) → **Hilfe** → Kasten **Mit Copilot verbinden** → **Lizenz prüfen**.
+- [ ] Erfolg: das Copilot-Fragefeld erscheint in der Hilfe.
+- [ ] Meldung „… nicht freigeschaltet“: Microsoft hat die Lizenz noch nicht aktiviert → später (in 1–2 Stunden, spätestens am nächsten Tag) noch einmal **Lizenz prüfen**. App vorher einmal schließen und neu öffnen.
+
+## 6.5 · KI testen
+
+- [ ] Kundenakte eines Testkunden (z. B. `Test KI` neu anlegen) → **Mit Unterlagen starten** → ein Beispiel-PDF eines Versicherungsscheins wählen.
+- [ ] Beim ersten Mal kann sich der Browser öffnen und um Zustimmung bitten → **Akzeptieren**.
+- [ ] Nach einer Weile schlägt die App Verträge vor (Sparte, Beitrag …) → übernehmen.
+- [ ] **Neuer Kunde** → **Mit Unterlagen (KI)** → das Einlese-Fenster öffnet sich.
+- [ ] **Einstellungen → Hilfe** → im Fragefeld „Wie verschicke ich ein PDF?“ → sinnvolle Antwort.
+- [ ] Testkunden löschen: **Einstellungen → Datenschutz → Kunde endgültig löschen**.
+
+## 6.6 · Wenn etwas nicht klappt
+
+| Meldung | Was tun |
+|---|---|
+| „keine Lizenz Microsoft 365 Copilot“ | 6.1 prüfen; Microsoft braucht bis zu einigen Stunden. App neu starten, erneut **Lizenz prüfen**. |
+| **403** / „keine Berechtigung“ / AADSTS65001 | 6.2 oder 6.3 fehlt (grüne Häkchen bei allen Rechten?). |
+| Einlesen dauert sehr lange oder bricht ab | Kleinere/klarere PDF probieren; **Diagnose kopieren** (Einstellungen → Hilfe) und an den Entwickler schicken. |
+
+Die Copilot-Schnittstelle ist bei Microsoft noch eine Vorschau (beta). Ändert Microsoft etwas, kommt die Anpassung per Update automatisch.

@@ -54,12 +54,10 @@ Kommt eine Fehlermeldung mit **AADSTS…**? → Nummer notieren und hinten unter
 
 **Schritt „Copilot“:**
 
-- [ ] Kurz warten („Lizenz wird geprüft …“).
-- [ ] **Mit Lizenz:** „Mit Copilot-Hilfe einrichten“ ist ausgewählt → **Mit Copilot weiter**.
-- [ ] **Ohne Lizenz:** „Keine Copilot-Lizenz – das ist in Ordnung“ → **Ohne KI weiter**.
-- [ ] Erscheint „Die Copilot-Lizenz ließ sich gerade nicht prüfen“: einmal **Erneut prüfen**, sonst **Ohne KI weiter** (lässt sich später nachholen).
+- [ ] Kurz warten („Lizenz wird geprüft …“). Es erscheint **„Keine Copilot-Lizenz – das ist in Ordnung“** (richtig so, die Lizenz fehlt noch).
+- [ ] **Ohne KI weiter** klicken. Auch bei „Die Copilot-Lizenz ließ sich gerade nicht prüfen“: einfach **Ohne KI weiter**.
 
-Ergebnis: ☐ mit Copilot ☐ ohne Copilot
+Die KI wird später mit Liste 6 eingeschaltet – ohne den Assistenten noch einmal durchzugehen.
 
 **Schritt „Ihre Daten“:**
 
@@ -78,7 +76,7 @@ Ergebnis: ☐ mit Copilot ☐ ohne Copilot
 
 **Schritt „Fertig“:**
 
-- [ ] Die Zusammenfassung zeigt: angemeldet, Copilot (an/aus), Ordner.
+- [ ] Die Zusammenfassung zeigt: angemeldet, Copilot-Hilfe aus, Ordner.
 - [ ] **Einführung starten** klicken (empfohlen beim ersten PC, ca. 3 Minuten) – oder **Später**. Die Einführung lässt sich jederzeit unter **Einstellungen → Hilfe** starten.
 - [ ] Die App lädt einmal kurz neu (wegen des Ordners). Das ist normal.
 

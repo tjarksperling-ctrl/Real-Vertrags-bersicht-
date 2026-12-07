@@ -11,8 +11,8 @@
 | Anmeldung im Browser klappt, App merkt nichts | Browser-Fenster schließen, in der App **erneut anmelden**. Firewall/Virenschutz darf `localhost` nicht blockieren. |
 | Ordner wird nicht gefunden | SharePoint im Browser → Ordner → **Synchronisieren** → warten, bis er im Explorer links unter dem Agenturnamen erscheint → **Erneut suchen**. Oder **Ordner selbst wählen …**. |
 | PC 2 sieht die Änderungen von PC 1 nicht | Wolken-Symbol von OneDrive prüfen (angemeldet, nicht pausiert). Rechtsklick auf den Ordner → **Immer auf diesem Gerät beibehalten**. Einige Sekunden warten. |
-| „Mit Unterlagen“ zeigt **„keine Lizenz Microsoft 365 Copilot“** | Normal ohne Lizenz – Verträge von Hand eintragen oder Lizenz zuweisen lassen, App neu starten. |
-| KI-Import meldet **403 / keine Berechtigung** | Copilot-Rechte aus Liste 1.6 (letzte Tabellenzeile) fehlen oder ohne Administratorzustimmung. |
+| „Mit Unterlagen“ zeigt **„keine Lizenz Microsoft 365 Copilot“** | Normal ohne Lizenz – Verträge von Hand eintragen. Nach dem Kauf: Liste 6. |
+| KI-Import meldet **403 / keine Berechtigung** | Copilot-Rechte aus Liste 6.2 fehlen oder ohne Administratorzustimmung (6.3). |
 | Kalender-Häkchen ist grau | Nicht bei Microsoft angemeldet oder kein Fälligkeitsdatum gesetzt. |
 | Meldung **„… konnte nicht in den Outlook-Kalender eingetragen werden“** | Recht `Calendars.ReadWrite` fehlt oder ohne Zustimmung → Liste 1.6. |
 | Outlook-Versand schlägt fehl | Einstellungen → Outlook → abmelden und wieder anmelden. Postfach (Exchange Online) vorhanden? |

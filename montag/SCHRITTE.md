@@ -23,11 +23,11 @@ Liegt man an einem Prüfpunkt **mehr als 10 Min zurück**: Wahl-Tests streichen;
 ## Block S · Start
 
 ### S1 · Klären, wer was macht
-- **Tun:** Festlegen: Wer ist A (Administrator), wer B? Wie viele PCs heute? Wurde Block V (Microsoft-Vorbereitung) schon erledigt? Wer hat eine Copilot-Lizenz (laut Freigabe: jemand in der Agentur)?
+- **Tun:** Festlegen: Wer ist A (Administrator), wer B? Wie viele PCs heute? Wurde Block V (Microsoft-Vorbereitung) schon erledigt? **Copilot/KI: heute nicht** – die Agentur hat noch keine Lizenz „Microsoft 365 Copilot“; die KI kommt später mit Block K (#KI).
 - **Fertig, wenn:** Rollen und PC-Anzahl stehen fest.
 
 ### S2 · Material bereitlegen
-- **Tun:** Je Person: E-Mail + Passwort des Agentur-Kontos, Handy für die Bestätigung. Beispiel-PDF eines Versicherungsscheins (nur für den Copilot-Test). Heft `MONTAG-KOMPLETT.pdf` (optional ausgedruckt).
+- **Tun:** Je Person: E-Mail + Passwort des Agentur-Kontos, Handy für die Bestätigung. Heft `MONTAG-KOMPLETT.pdf` (optional ausgedruckt).
 - **Fertig, wenn:** alles liegt bereit.
 
 ### S3 · Internet und Windows prüfen
@@ -57,10 +57,8 @@ Liegt man an einem Prüfpunkt **mehr als 10 Min zurück**: Wahl-Tests streichen;
 - **Fertig, wenn:** alle als Mitglied (nicht nur „Besucher“) eingetragen sind.
 - **Falls:** jemand fehlt → **Mitglieder hinzufügen** bzw. Ordner markieren → **Freigeben** → Person → **Kann bearbeiten**.
 
-### V4 · Copilot-Lizenz nachsehen
-- **Tun:** Notieren, wem „Microsoft 365 Copilot“ zugewiesen ist.
-- **Wo:** Admin Center → **Abrechnung → Lizenzen** → „Microsoft 365 Copilot“ anklicken → Benutzer.
-- **Fertig, wenn:** Name(n) bekannt. Nur „Copilot Chat“ reicht nicht – dann Copilot-Test T6 überspringen.
+### V4 · Copilot – entfällt heute
+- Keine Lizenz „Microsoft 365 Copilot“ vorhanden → überspringen. Später Block K.
 
 ### V5 · App bei Microsoft registrieren
 - **Tun:** Neue App-Registrierung „Vertragsübersicht“ anlegen (oder vorhandene öffnen).
@@ -80,11 +78,10 @@ Liegt man an einem Prüfpunkt **mehr als 10 Min zurück**: Wahl-Tests streichen;
 - **Fertig, wenn:** gespeichert, `http://localhost` steht unter „Mobile Anwendungen und Desktopanwendungen“.
 - **Falls:** `http://localhost` fehlt → **Plattform hinzufügen → Mobile Anwendungen und Desktopanwendungen** → Feld „Benutzerdefinierte Umleitungs-URIs“ → `http://localhost` → **Konfigurieren**.
 
-### V8 · Rechte hinzufügen (14 Stück)
-- **Tun:** Delegierte Berechtigungen hinzufügen: `User.Read`, `offline_access`, `Mail.Send`, `Mail.ReadWrite`, `People.Read`, `Calendars.ReadWrite`, `Files.ReadWrite`; für Copilot zusätzlich `Sites.Read.All`, `Mail.Read`, `People.Read.All`, `OnlineMeetingTranscript.Read.All`, `Chat.Read`, `ChannelMessage.Read.All`, `ExternalItem.Read.All`.
+### V8 · Rechte hinzufügen (heute 6 Stück, ohne Copilot)
+- **Tun:** Delegierte Berechtigungen hinzufügen: `User.Read`, `offline_access`, `Mail.Send`, `Mail.ReadWrite`, `People.Read`, `Calendars.ReadWrite`. (`Files.ReadWrite` und die Copilot-Rechte kommen erst mit Block K.)
 - **Wo:** App-Registrierung → **API-Berechtigungen** → **+ Berechtigung hinzufügen** → **Microsoft Graph** → **Delegierte Berechtigungen** → oben im Suchfeld den Namen eintippen → Kästchen anhaken → (nächsten Namen suchen …) → **Berechtigungen hinzufügen**.
-- **Fertig, wenn:** alle 14 in der Liste stehen (ohne Copilot: die ersten 7).
-- **Tipp:** dauert ca. 10 Min. Man kann in mehreren Runden hinzufügen.
+- **Fertig, wenn:** alle in der Liste stehen (`User.Read` ist meist schon da).
 
 ### V9 · Administratorzustimmung erteilen
 - **Tun:** **Administratorzustimmung für „…“ erteilen** → **Ja**.
@@ -133,9 +130,9 @@ Liegt man an einem Prüfpunkt **mehr als 10 Min zurück**: Wahl-Tests streichen;
 - **Fertig, wenn:** in der App „**Angemeldet als** …“ steht → **Weiter**.
 - **Falls:** AADSTS65001 → V9 fehlt/noch nicht wirksam (5 Min warten, erneut). AADSTS700016/90002 → Nummern falsch → in der Meldung **Nummern prüfen / ändern …**. AADSTS7000218/50011 → V7. Browser fertig, App merkt nichts → Tab schließen, erneut auf „Mit Microsoft anmelden“. Klappt es nach 10 Min nicht: **Ohne Anmeldung weiter** (später unter Einstellungen → Outlook) und notieren.
 
-### E4 · Copilot
-- **Tun:** Warten („Lizenz wird geprüft …“). Mit Lizenz: **Mit Copilot-Hilfe einrichten** → **Mit Copilot weiter**. Ohne: **Ohne KI weiter**.
-- **Falls:** „ließ sich gerade nicht prüfen“ → einmal **Erneut prüfen**, sonst **Ohne KI weiter**.
+### E4 · Copilot (heute ohne KI)
+- **Tun:** Warten („Lizenz wird geprüft …“). Es erscheint „Keine Copilot-Lizenz – das ist in Ordnung“ → **Ohne KI weiter**. Auch bei „ließ sich gerade nicht prüfen“ → **Ohne KI weiter**.
+- **Hinweis:** Die KI wird später ohne erneuten Assistenten eingeschaltet (Block K).
 
 ### E5 · Ihre Daten
 - **Tun:** Name und E-Mail prüfen, **Kurzname** im Format „Vorname N.“ → **Weiter**.
@@ -178,10 +175,9 @@ Pflicht: T1–T5. Wahl (nur wenn Zeit): T6–T9.
 - **Fertig, wenn:** in Outlook → Kalender morgen 9:00–9:15 der Termin. Danach Aufgabe auf **Erledigt** → Termin verschwindet.
 - **Falls:** Häkchen grau → nicht angemeldet oder kein Datum. Meldung „konnte nicht … eingetragen werden“ → `Calendars.ReadWrite` fehlt (V8/V9).
 
-### T6 · Copilot – Unterlagen einlesen (Wahl, nur mit Lizenz)
-- **Tun:** Kundenakte → **Mit Unterlagen starten** → Beispiel-PDF.
-- **Fertig, wenn:** Verträge werden vorgeschlagen. Ohne Lizenz: verständlicher Hinweis statt Fehler.
-- **Falls:** 403/keine Berechtigung → Copilot-Rechte (V8 zweite Gruppe) + Zustimmung (V9).
+### T6 · Hinweis ohne KI (Wahl)
+- **Tun:** Kundenakte `Test Montag` → **Mit Unterlagen starten**.
+- **Fertig, wenn:** ein verständlicher Hinweis erscheint (keine Lizenz, Verträge von Hand eintragen) – kein Fehler.
 
 ### T7 · Ohne Internet (Wahl)
 - **Tun:** PC 1 WLAN aus → Betrag ändern → Anzeige „Offline – Änderungen warten“ → WLAN an.
@@ -208,4 +204,33 @@ Pflicht: T1–T5. Wahl (nur wenn Zeit): T6–T9.
 - **Fertig, wenn:** auf jedem PC „SharePoint · alles gespeichert“, Kunde von PC 1 auf PC 2 sichtbar, PDF und Outlook-Mail gingen.
 
 ### Z4 · Ergebnis an den Entwickler
-- **Tun:** Zusammenfassung (wird von Claude erstellt): was geklappt hat, offene Probleme mit Diagnose-Text (Einstellungen → Hilfe → **Diagnose kopieren**, ohne Kundendaten), die zwei Nummern (zum festen Einbau in der nächsten Version).
+- **Tun:** Zusammenfassung (wird von Claude erstellt): was geklappt hat, offene Probleme mit Diagnose-Text (Einstellungen → Hilfe → **Diagnose kopieren**, ohne Kundendaten), die zwei Nummern (zum festen Einbau in der nächsten Version). Hinweis: KI später mit **#KI** (Block K).
+
+---
+
+## Block K · KI nachträglich aktivieren (später, mit „#KI“) – Heft Liste 6
+
+Voraussetzung: Die Agentur hat „Microsoft 365 Copilot“ gekauft. Dauer ca. 20 Min + Wartezeit, bis Microsoft die Lizenz freischaltet (Minuten bis einige Stunden). Keine Neuinstallation, kein Assistent.
+
+### K1 · Lizenz zuweisen
+- **Tun:** Jeder Person, die die KI nutzen soll, „Microsoft 365 Copilot“ zuweisen.
+- **Wo:** <https://admin.microsoft.com> → **Benutzer → Aktive Benutzer** → Person → **Lizenzen und Apps** → Kästchen **Microsoft 365 Copilot** → **Änderungen speichern**.
+- **Falls:** nur „Copilot Chat“ sichtbar → reicht nicht, richtige Lizenz kaufen.
+
+### K2 · Copilot-Rechte hinzufügen (8 Stück)
+- **Tun:** `Files.ReadWrite`, `Sites.Read.All`, `Mail.Read`, `People.Read.All`, `OnlineMeetingTranscript.Read.All`, `Chat.Read`, `ChannelMessage.Read.All`, `ExternalItem.Read.All`.
+- **Wo:** <https://entra.microsoft.com> → App-Registrierungen → **Vertragsübersicht** → **API-Berechtigungen** → **+ Berechtigung hinzufügen** → **Microsoft Graph** → **Delegierte Berechtigungen** → suchen, anhaken → **Berechtigungen hinzufügen**.
+
+### K3 · Zustimmung erteilen
+- **Tun:** **Administratorzustimmung für „…“ erteilen** → **Ja**.
+- **Fertig, wenn:** alle 14 Rechte grünes Häkchen „Gewährt“.
+
+### K4 · In der App einschalten (je PC mit Lizenz)
+- **Tun:** App → **Einstellungen → Hilfe** → **Mit Copilot verbinden** → **Lizenz prüfen**.
+- **Fertig, wenn:** das Copilot-Fragefeld erscheint.
+- **Falls:** „nicht freigeschaltet“ → Microsoft braucht noch; App neu starten, in 1–2 h erneut prüfen (spätestens am nächsten Tag).
+
+### K5 · KI testen
+- **Tun:** Testkunde `Test KI` → **Mit Unterlagen starten** → Beispiel-PDF eines Versicherungsscheins. Beim ersten Mal ggf. Browser-Zustimmung → **Akzeptieren**. Danach **Neuer Kunde → Mit Unterlagen (KI)** und in der Hilfe eine Frage stellen. Testkunden löschen.
+- **Fertig, wenn:** Verträge werden vorgeschlagen, Hilfe antwortet.
+- **Falls:** 403/AADSTS65001 → K2/K3. Dauert sehr lange → kleinere PDF, **Diagnose kopieren** an den Entwickler.

@@ -34,6 +34,8 @@ Prüfen, dass unter *Mobile Anwendungen und Desktopanwendungen* `http://localhos
 | KI-Import: Unterlage kurz im eigenen OneDrive ablegen | `Files.ReadWrite` |
 | KI-Import: Copilot-Chat-API (laut Microsoft alle Pflicht) | `Sites.Read.All`, `Mail.Read`, `People.Read.All`, `OnlineMeetingTranscript.Read.All`, `Chat.Read`, `ChannelMessage.Read.All`, `ExternalItem.Read.All` |
 
+**Ohne Copilot-Lizenz (Stand 07.12.2026):** nur die ersten drei Zeilen (ohne `Files.ReadWrite` und Copilot-Rechte). Die KI-Rechte später nach `montag/6-KI-SPAETER-AKTIVIEREN.md` ergänzen.
+
 Danach **Administratorzustimmung für „Agentur …“ erteilen** → **Ja**. In der Liste muss bei jedem Recht ein grünes Häkchen „Gewährt“ stehen.
 
 > Hinweis: Die Copilot-Rechte erlauben der App *im Namen der angemeldeten Person* zu lesen – die App nutzt davon nur, was Copilot für die Auswertung der hochgeladenen Unterlage braucht (Microsoft verlangt die vollständige Liste). Wer keinen KI-Import möchte, lässt die letzte Zeile weg; Outlook funktioniert trotzdem.

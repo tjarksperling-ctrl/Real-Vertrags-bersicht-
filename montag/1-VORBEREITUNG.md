@@ -1,7 +1,7 @@
 # Liste 1 · Vorbereitung (einmal für die ganze Agentur)
 
 **Wer:** die Person mit dem Microsoft-365-Administrator-Konto. **Dauer:** ca. 45 Minuten (mit Wartezeiten). **Wo:** an einem beliebigen PC im Browser (Edge oder Chrome).
-**Warum:** Hier wird Microsoft einmal gesagt, dass die App Outlook, Kalender und Copilot nutzen darf, und der gemeinsame Ordner angelegt. Danach muss niemand mehr etwas bei Microsoft einstellen.
+**Warum:** Hier wird Microsoft einmal gesagt, dass die App Outlook und den Kalender nutzen darf (Copilot/KI kommt später mit Liste 6), und der gemeinsame Ordner angelegt. Danach muss niemand mehr etwas bei Microsoft einstellen.
 
 **Reihenfolge-Tipp:** Zuerst **1.7 (Ordner anlegen)** erledigen und Person B Bescheid geben – dann kann B an den PCs schon Liste 2.1–2.2 machen, während Sie hier weiterarbeiten.
 
@@ -15,16 +15,9 @@ Datum: ____________ · Erledigt von: ______________________
 
 Administrator: ______________________
 
-## 1.2 · Copilot-Lizenzen nachsehen
+## 1.2 · Copilot – entfällt heute
 
-Warum: Damit Sie wissen, an welchem PC der Copilot-Test (Liste 3) gemacht wird.
-
-- [ ] Im Admin Center links **Abrechnung → Lizenzen** öffnen.
-- [ ] Steht dort **„Microsoft 365 Copilot“**? Auf den Namen klicken → wem ist sie zugewiesen?
-
-Person(en) mit Copilot-Lizenz: ______________________
-
-(Nur „Copilot Chat“ oder „Microsoft 365 Copilot Chat“ reicht **nicht** – dann einfach den Copilot-Test in Liste 3 überspringen.)
+Die Agentur hat noch keine Lizenz „Microsoft 365 Copilot“. Heute wird **ohne KI** eingerichtet. Später: **Liste 6 · KI nachträglich aktivieren**.
 
 ## 1.3 · App bei Microsoft anmelden („App-Registrierung“)
 
@@ -65,15 +58,13 @@ Warum: Damit sich die App ohne geheimes Passwort über den Browser anmelden darf
 Warum: Hier legen Sie fest, was die App im Namen der angemeldeten Person tun darf (Mail senden, Termin eintragen …). Die App kann nur das, was hier steht.
 
 - [ ] Links **API-Berechtigungen** → **+ Berechtigung hinzufügen** → **Microsoft Graph** → **Delegierte Berechtigungen**.
-- [ ] Oben im Suchfeld jeden Namen eintippen und das Kästchen anhaken. **Alle diese 14 Rechte** (wer keinen Copilot nutzt, kann die letzte Gruppe weglassen):
+- [ ] Oben im Suchfeld jeden Namen eintippen und das Kästchen anhaken. **Heute nur diese 6 Rechte** (die Copilot-Rechte kommen später mit Liste 6):
 
 | Wofür | Name im Suchfeld eintippen und anhaken |
 |---|---|
 | Anmeldung | `User.Read` · `offline_access` |
 | Outlook-Versand | `Mail.Send` · `Mail.ReadWrite` · `People.Read` |
 | Kalender-Erinnerung (neu) | `Calendars.ReadWrite` |
-| KI: Unterlage kurz ablegen | `Files.ReadWrite` |
-| KI: Copilot (Microsoft verlangt alle) | `Sites.Read.All` · `Mail.Read` · `People.Read.All` · `OnlineMeetingTranscript.Read.All` · `Chat.Read` · `ChannelMessage.Read.All` · `ExternalItem.Read.All` |
 
 - [ ] Unten **Berechtigungen hinzufügen** klicken. (Man kann das auch in mehreren Durchgängen machen.)
 - [ ] Liste prüfen: alle Rechte aus der Tabelle stehen da (`User.Read` ist meist schon da).

@@ -1,6 +1,6 @@
 ---
 name: montag
-description: Geführte Einrichtung der Vertragsübersicht in der Agentur (Montag), Schritt für Schritt mit Rückfragen. Verwenden, wenn der Nutzer „#Montag“, „/montag“, „Montag starten“ oder „#Montag weiter“ schreibt.
+description: Geführte Einrichtung der Vertragsübersicht in der Agentur (Montag, ohne KI) und späteres Einschalten der KI, Schritt für Schritt mit Rückfragen. Verwenden, wenn der Nutzer „#Montag“, „/montag“, „Montag starten“, „#Montag weiter“ oder „#KI“ (KI nachträglich aktivieren) schreibt.
 ---
 
 # #Montag – geführte Einrichtung
@@ -9,7 +9,7 @@ Du führst den Nutzer (kein IT-Profi) durch Einrichtung und Tests der App auf de
 
 ## Ablauf
 
-1. **Start:** `date '+%H:%M'` ausführen und als Startzeit merken. Dann **eine** Auswahl-Rückfrage (AskUserQuestion, max. 4 Fragen): Wie viele PCs heute? · Ist Block V (Microsoft-Vorbereitung) schon erledigt? · Sind zwei Personen da (A + B parallel) oder nur eine? · Wer hat eine Copilot-Lizenz (ja/nein/weiß nicht)? Daraus den Plan ableiten (Zeitplan-Tabelle in SCHRITTE.md; V schon erledigt → ab Block P/E; nur eine Person → nacheinander, Ziel 2½ h) und in **3–4 Zeilen** mit Uhrzeiten nennen (Startzeit + Blockzeiten).
+1. **Start:** `date '+%H:%M'` ausführen und als Startzeit merken. Dann **eine** Auswahl-Rückfrage (AskUserQuestion, max. 4 Fragen): Wie viele PCs heute? · Ist Block V (Microsoft-Vorbereitung) schon erledigt? · Sind zwei Personen da (A + B parallel) oder nur eine? (max. 3 Fragen; **Copilot nicht fragen** – die Agentur hat noch keine Lizenz, heute wird ohne KI eingerichtet: V4 entfällt, V8 nur 6 Rechte, E4 „Ohne KI weiter“, T6 nur Hinweis-Test.) Daraus den Plan ableiten (Zeitplan-Tabelle in SCHRITTE.md; V schon erledigt → ab Block P/E; nur eine Person → nacheinander, Ziel 2½ h) und in **3–4 Zeilen** mit Uhrzeiten nennen (Startzeit + Blockzeiten).
 2. **Jeder Schritt einzeln**, eine Nachricht pro Schritt, kurz und einfach:
    - Kopfzeile: `Schritt V5 von … · Block V · Uhr 10:42 (Plan: 10:35)` – Schrittnummer, Block, aktuelle Uhrzeit (`date '+%H:%M'`) und geplante Zeit.
    - **Was tun:** 1–3 kurze Sätze in Alltagssprache.
@@ -22,6 +22,10 @@ Du führst den Nutzer (kein IT-Profi) durch Einrichtung und Tests der App auf de
 5. **Zeit-Regeln:** Nach jedem Block Uhrzeit mit dem Plan vergleichen und in einem Satz melden. Mehr als 10 Min hinter Plan → Wahl-Tests (T6–T9) streichen und das sagen. Ein Problem dauert länger als 10 Min → vorschlagen: notieren, „Diagnose kopieren“ (Einstellungen → Hilfe), weitermachen; der Entwickler löst es danach. Nie stundenlang an einem Punkt bleiben.
 6. **Protokoll:** Notiere still mit (Startzeit, je Schritt erledigt/übersprungen/Problem + kurze Notiz). Nach jedem Block und am Ende `montag/protokoll-<JJJJ-MM-TT>.md` schreiben bzw. ergänzen, committen und auf den aktuellen Arbeitsbranch pushen – dann kann eine neue Sitzung mit „#Montag weiter“ dort fortsetzen (Protokoll lesen, beim ersten offenen Schritt weitermachen).
 7. **Abschluss (Block Z):** kurze Zusammenfassung: Dauer, was läuft, offene Punkte. Fragen, ob die zwei Nummern (Anwendungs-ID, Verzeichnis-ID) ins Protokoll dürfen, damit der Entwickler sie fest einbaut (keine Passwörter, nicht geheim). `HANDOFF.md` um einen kurzen Eintrag „Montag – Ergebnis“ ergänzen, committen, pushen.
+
+## #KI – KI nachträglich aktivieren
+
+Schreibt der Nutzer „#KI“: Block K aus `montag/SCHRITTE.md` (Heft: `montag/6-KI-SPAETER-AKTIVIEREN.pdf`) genauso Schritt für Schritt durchgehen (K1–K5, je Schritt Auswahl „Erledigt / Problem / Frage / Überspringen“). Wartet Microsoft noch auf die Lizenz (K4 „nicht freigeschaltet“): Stand protokollieren und anbieten, später mit „#KI weiter“ bei K4 fortzusetzen. Protokoll: `montag/protokoll-ki-<JJJJ-MM-TT>.md`.
 
 ## Regeln
 

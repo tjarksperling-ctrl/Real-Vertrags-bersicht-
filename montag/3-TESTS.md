@@ -1,7 +1,7 @@
 # Liste 3 · Tests (zwei PCs zusammen)
 
 **Wer:** zwei Personen, jede an einem eingerichteten PC (PC 1 und PC 2 aus Liste 2). **Dauer:** ca. 25 Minuten für die Pflicht-Tests (3.1, 3.3, 3.4, 3.5); die übrigen nur, wenn Zeit ist.
-**Warum:** Erst wenn diese Tests klappen, wissen wir sicher, dass alles im Alltag funktioniert: gemeinsames Arbeiten, Outlook, Kalender, PDF und – falls vorhanden – Copilot.
+**Warum:** Erst wenn diese Tests klappen, wissen wir sicher, dass alles im Alltag funktioniert: gemeinsames Arbeiten, Outlook, Kalender und PDF. (Die KI wird später mit Liste 6 getestet.)
 **So ausfüllen:** Kästchen abhaken, wenn es geklappt hat. Klappt etwas nicht: in die Zeile „Notiz“ kurz schreiben, was passiert ist, und **weitermachen** (nicht aufhalten lassen). Fehler sammle ich danach ein (Liste 4).
 
 Datum: ____________ · PC 1: ______________ (Person ______________) · PC 2: ______________ (Person ______________)
@@ -67,16 +67,11 @@ Warum: Neue Funktion – die App trägt Aufgaben in den Outlook-Kalender ein (am
 
 Notiz: ______________________________________________
 
-## 3.6 · Copilot – Unterlagen einlesen (wenn Zeit ist, nur mit Copilot-Lizenz)
+## 3.6 · Ohne KI: verständlicher Hinweis (wenn Zeit ist)
 
-Warum: Prüft die KI-Funktion. Ohne Lizenz: nur den letzten Punkt prüfen.
+Warum: Ohne Copilot-Lizenz soll die App freundlich erklären, statt einen Fehler zu zeigen. (Der eigentliche KI-Test kommt in Liste 6.)
 
-![Mit Unterlagen](../mockups/bilder/app-m6-kundenakte-unterlagen.png)
-
-- [ ] Kundenakte `Test Montag` → **Mit Unterlagen starten** → das Beispiel-PDF wählen.
-- [ ] Nach einer Weile schlägt die App Verträge vor (Sparte, Beitrag …) → vorgeschlagene Verträge übernehmen.
-- [ ] **Neuer Kunde** → **Mit Unterlagen (KI)** → das Fenster zum Einlesen öffnet sich sofort.
-- [ ] Am PC **ohne** Lizenz: „Mit Unterlagen“ zeigt einen **verständlichen Hinweis** (keine Lizenz) statt eines Fehlers.
+- [ ] Kundenakte `Test Montag` → **Mit Unterlagen starten** → es erscheint ein **verständlicher Hinweis** (keine Lizenz „Microsoft 365 Copilot“, Verträge von Hand eintragen).
 
 Notiz: ______________________________________________
 
@@ -84,7 +79,6 @@ Notiz: ______________________________________________
 
 - [ ] **Einstellungen → Hilfe**: Suche „PDF“ eintippen → passende Themen erscheinen.
 - [ ] Ein Thema öffnen → **In der App zeigen** → die Stelle wird hervorgehoben, **Esc** schließt.
-- [ ] Am PC mit Copilot: im Fragefeld „Wie verschicke ich ein PDF?“ fragen → sinnvolle Antwort.
 
 Notiz: ______________________________________________
 

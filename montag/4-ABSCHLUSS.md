@@ -37,7 +37,11 @@ Warum: Damit ich die restlichen Kleinigkeiten erledige und die nächste Version 
 
 Am einfachsten: alles in einer neuen Sitzung mit mir in den Chat schreiben bzw. als Foto anhängen.
 
-## 4.5 · Was danach automatisch passiert
+## 4.5 · Später: KI einschalten
+
+Sobald die Agentur die Lizenz „Microsoft 365 Copilot“ hat: **Liste 6 · KI nachträglich aktivieren** (ca. 20 Min). Mit Claude geführt: **#KI** schreiben.
+
+## 4.6 · Was danach automatisch passiert
 
 - Neue Versionen lädt die App im Hintergrund. Unten in der Seitenleiste erscheint dann „Update bereit“ – es wird beim nächsten Start installiert (oder sofort mit **Jetzt neu starten**). Sonst müssen Sie nichts tun.
 - Die Daten liegen im SharePoint-Ordner der Agentur (Microsoft 365, mit Papierkorb und Versionsverlauf). Bitte in diesem Ordner **nichts von Hand ändern oder löschen** (vor allem nicht den Unterordner `Vertragsuebersicht`).
